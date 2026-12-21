@@ -22,7 +22,6 @@ import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.BlurCircular
 import androidx.compose.material.icons.filled.BlurOn
 import androidx.compose.material.icons.filled.CandlestickChart
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Compress
 import androidx.compose.material.icons.filled.CrisisAlert
@@ -35,18 +34,17 @@ import androidx.compose.material.icons.filled.Hearing
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.SettingsInputComponent
 import androidx.compose.material.icons.filled.SpatialAudio
 import androidx.compose.material.icons.filled.SpeakerPhone
 import androidx.compose.material.icons.filled.SurroundSound
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VerticalAlignCenter
 import androidx.compose.material.icons.filled.Waves
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +53,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -68,6 +67,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
@@ -119,83 +119,77 @@ fun EffectSection(
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showHelpDialog by rememberSaveable { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
+    val switchDescription = stringResource(R.string.effect_switch_accessibility, title)
+    val itemAlpha = if (enabled) 1f else 0.5f
 
-    Card(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 2.dp),
-        colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            ),
-    ) {
-        Column {
-            Row(
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(22.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = itemAlpha),
+                )
+                Spacer(modifier = Modifier.width(16.dp))
+            }
+            Column(
                 modifier =
                     Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 4.dp)
-                        .heightIn(min = 52.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .combinedClickable(
+                            role = Role.Button,
+                            onClick = {
+                                if (toggleOnly) {
+                                    onEnabledChange(!enabled)
+                                } else {
+                                    showSettings = true
+                                }
+                            },
+                            onLongClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                showHelpDialog = true
+                            },
+                        ),
+                verticalArrangement = Arrangement.Center,
             ) {
-                if (icon != null) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                }
-                Column(
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = itemAlpha),
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            if (hasEnableSwitch) {
+                Switch(
                     modifier =
-                        Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp)
-                            .combinedClickable(
-                                role = Role.Button,
-                                onClick = {
-                                    if (toggleOnly) {
-                                        onEnabledChange(!enabled)
-                                    } else {
-                                        showSettings = true
-                                    }
-                                },
-                                onLongClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    showHelpDialog = true
-                                },
-                            ),
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-                if (!toggleOnly) {
-                    Icon(
-                        imageVector = Icons.Default.ChevronRight,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                if (hasEnableSwitch) {
-                    Switch(
-                        modifier = Modifier.semantics { contentDescription = title },
-                        checked = enabled,
-                        onCheckedChange = onEnabledChange,
-                    )
-                } else if (toggleOnly) {
-                    Spacer(modifier = Modifier.height(48.dp))
-                }
+                        Modifier.semantics {
+                            contentDescription = switchDescription
+                        },
+                    colors =
+                        SwitchDefaults.colors(
+                            checkedThumbColor = Color(0xFF00A861),
+                            checkedTrackColor = Color(0xFF006F3D),
+                            uncheckedThumbColor = Color(0xFF292929),
+                            uncheckedTrackColor = Color(0xFF1C1C1C),
+                            uncheckedBorderColor = Color(0xFF292929),
+                        ),
+                    checked = enabled,
+                    onCheckedChange = onEnabledChange,
+                )
+            } else if (toggleOnly) {
+                Spacer(modifier = Modifier.height(48.dp))
             }
         }
+        HorizontalDivider(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            color = Color(0xFF292929),
+        )
     }
 
     if (showSettings && !toggleOnly) {
@@ -257,7 +251,7 @@ fun EffectSection(
             },
             confirmButton = {
                 TextButton(onClick = { showHelpDialog = false }) {
-                    Text(text = stringResource(android.R.string.ok))
+                    Text(text = stringResource(R.string.action_ok))
                 }
             },
         )
@@ -278,11 +272,10 @@ fun MasterLimiterRows(
     val right = 50 + channelPan / 2
     EffectSection(
         title = stringResource(R.string.section_master_limiter),
-        enabled = true,
-        onEnabledChange = {},
+        enabled = state.masterEnable,
+        onEnabledChange = viewModel::setMasterEnabled,
         descriptionRes = R.string.effect_desc_master_limiter,
-        icon = Icons.Default.Tune,
-        hasEnableSwitch = false,
+        icon = Icons.Default.PowerSettingsNew,
     ) {
         LabeledSlider(
             label = stringResource(R.string.label_output_volume),
@@ -735,7 +728,14 @@ fun MultibandCompressorSection(
     val noClips = multibandCompressorVals.noClips
 
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabNames = listOf("Sub", "Low", "Mid", "Pres", "Air")
+    val tabNames =
+        listOf(
+            stringResource(R.string.multiband_tab_sub),
+            stringResource(R.string.multiband_tab_low),
+            stringResource(R.string.multiband_tab_mid),
+            stringResource(R.string.multiband_tab_presence),
+            stringResource(R.string.multiband_tab_air),
+        )
     val b = selectedTab
 
     val threshold = thresholds.getOrElse(b) { -18 }
@@ -1239,7 +1239,14 @@ fun DynamicEqSection(
         AlertDialog(
             onDismissRequest = { deleteBandIndex = -1 },
             title = { Text(stringResource(R.string.dialog_delete_band)) },
-            text = { Text("Remove ${formatFreq(freqs.getOrElse(deleteBandIndex) { 1000 })} band?") },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.dialog_delete_band_confirm,
+                        formatFreq(freqs.getOrElse(deleteBandIndex) { 1000 }),
+                    ),
+                )
+            },
             confirmButton = {
                 TextButton(onClick = {
                     val i = deleteBandIndex
@@ -2070,12 +2077,12 @@ fun DynamicSystemSection(
                         }
                     },
                 ) {
-                    Text(stringResource(android.R.string.ok))
+                    Text(stringResource(R.string.action_ok))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showSaveDialog = false }) {
-                    Text(stringResource(android.R.string.cancel))
+                    Text(stringResource(R.string.action_cancel))
                 }
             },
         )

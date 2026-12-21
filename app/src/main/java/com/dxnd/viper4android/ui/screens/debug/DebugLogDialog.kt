@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import com.dxnd.viper4android.ui.components.ScrollHintBox
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
@@ -42,6 +41,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dxnd.viper4android.R
+import com.dxnd.viper4android.ui.components.ScrollHintBox
 import com.dxnd.viper4android.ui.theme.log_level_debug
 import com.dxnd.viper4android.ui.theme.log_level_error
 import com.dxnd.viper4android.ui.theme.log_level_info
@@ -99,7 +99,26 @@ fun DebugLogDialog(
                     SourceFilterRow(sourceFilter) { sourceFilter = it }
                     LevelFilterRow(levelFilter) { levelFilter = it }
 
-                    StreamErrorBanner(state.appStreamError, state.driverStreamError)
+                    val appStreamError =
+                        when (state.appStreamError) {
+                            "I/O error" -> stringResource(R.string.debug_io_error)
+                            else -> state.appStreamError
+                        }
+                    val driverStreamError =
+                        when (state.driverStreamError) {
+                            "logcat unavailable (root required)" -> {
+                                stringResource(R.string.debug_logcat_root_required)
+                            }
+
+                            "su access denied" -> {
+                                stringResource(R.string.debug_root_access_denied)
+                            }
+
+                            else -> {
+                                state.driverStreamError
+                            }
+                        }
+                    StreamErrorBanner(appStreamError, driverStreamError)
 
                     Text(
                         text = "${filteredEntries.size} / ${state.totalCount}",
@@ -147,11 +166,12 @@ fun DebugLogDialog(
                     onClick = {
                         val uri = state.exportAsText(context)
                         if (uri != null) {
-                            val intent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_STREAM, uri)
-                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                            }
+                            val intent =
+                                Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_STREAM, uri)
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
                             context.startActivity(Intent.createChooser(intent, null))
                         }
                     },
@@ -258,14 +278,14 @@ private fun StreamErrorBanner(
     Column(modifier = Modifier.padding(bottom = 4.dp)) {
         appError?.let {
             Text(
-                text = "App log: $it",
+                text = stringResource(R.string.debug_app_log_error, it),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.error,
             )
         }
         driverError?.let {
             Text(
-                text = "Driver log: $it",
+                text = stringResource(R.string.debug_driver_log_error, it),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.error,
             )

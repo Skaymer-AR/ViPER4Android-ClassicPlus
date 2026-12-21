@@ -168,7 +168,7 @@ fun NumberInputDialog(
                     onDismiss()
                 },
                 enabled = isValid,
-            ) { Text(stringResource(android.R.string.ok)) }
+            ) { Text(stringResource(R.string.action_ok)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )

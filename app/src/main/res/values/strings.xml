@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ViPER4Android ClassicPlus</string>
+    <string name="main_title">ViPER4Android</string>
     <string name="effects_classic_group">Classic effects</string>
     <string name="effects_advanced_group">Advanced effects</string>
     <string name="notification_channel_name">Audio Processing</string>
@@ -13,6 +14,7 @@
 
     <!-- Master -->
     <string name="master_enable">Master Enable</string>
+    <string name="master_disable">Disable Master Processing</string>
     <string name="menu_driver_status">Driver Status</string>
     <string name="menu_presets">Presets</string>
     <string name="menu_settings">Settings</string>
@@ -37,6 +39,7 @@
     <string name="label_mild">Mild</string>
     <string name="label_medium">Medium</string>
     <string name="label_strong">Strong</string>
+    <string name="effect_switch_accessibility">Toggle %1$s</string>
 
     <!-- Numeric input dialog -->
     <string name="dialog_value_range">Range: %1$s \u2013 %2$s</string>
@@ -92,6 +95,11 @@
     <string name="section_equalizer">FIR Equalizer</string>
     <string name="label_eq_bands">Band Count</string>
     <string name="label_eq_n_bands">%d Bands</string>
+    <string name="multiband_tab_sub">Sub</string>
+    <string name="multiband_tab_low">Low</string>
+    <string name="multiband_tab_mid">Mid</string>
+    <string name="multiband_tab_presence">Presence</string>
+    <string name="multiband_tab_air">Air</string>
 
     <!-- Dynamic EQ -->
     <string name="section_dynamic_eq">Dynamic EQ</string>
@@ -99,6 +107,7 @@
     <string name="label_dynamic_eq_target_gain">Target Gain</string>
     <string name="label_dynamic_eq_filter_type">Filter Type</string>
     <string name="dialog_delete_band">Delete Band</string>
+    <string name="dialog_delete_band_confirm">Remove the %1$s band?</string>
 
     <!-- Convolver -->
     <string name="section_convolver">Convolver</string>
@@ -223,8 +232,11 @@
 
     <!-- Driver Status -->
     <string name="driver_not_found">Driver not found</string>
+    <string name="driver_not_found_help">Make sure you have installed the correct Magisk module for this version of ViPER4Android.</string>
+    <string name="driver_github">Go to GitHub</string>
     <string name="driver_version_code">Version Code</string>
     <string name="driver_version_name">Version</string>
+    <string name="driver_active_no_version">Driver Active</string>
     <string name="driver_architecture">Architecture</string>
     <string name="driver_streaming">Streaming</string>
     <string name="driver_sampling_rate">Sampling Rate</string>
@@ -251,6 +263,10 @@
     <!-- Update -->
     <string name="update_checking">Checking for updates\u2026</string>
     <string name="update_check_failed">Update check failed: %1$s</string>
+    <string name="update_download_failed">The download failed.</string>
+    <string name="update_no_releases">No releases were found.</string>
+    <string name="update_http_error">Server returned HTTP %1$s.</string>
+    <string name="update_unknown_error">Could not connect to GitHub.</string>
     <string name="update_up_to_date_title">Up to date</string>
     <string name="update_available_title">Update available</string>
     <string name="update_new_version">New version: %1$s</string>
@@ -294,6 +310,7 @@
     <string name="action_update">Update</string>
     <string name="action_delete">Delete</string>
     <string name="action_clear">Clear</string>
+    <string name="action_ok">OK</string>
 
     <!-- Debug -->
     <string name="debug_log_title">Debug Log</string>
@@ -310,6 +327,11 @@
     <string name="debug_filter_error">Error</string>
     <string name="debug_filter_app">App</string>
     <string name="debug_filter_driver">Driver</string>
+    <string name="debug_app_log_error">App log error: %1$s</string>
+    <string name="debug_driver_log_error">Driver log error: %1$s</string>
+    <string name="debug_logcat_root_required">logcat unavailable (root required)</string>
+    <string name="debug_root_access_denied">su access denied</string>
+    <string name="debug_io_error">I/O error</string>
     <string name="delete_file_title">Delete File</string>
     <string name="delete_file_message">Delete "%1$s"?</string>
 

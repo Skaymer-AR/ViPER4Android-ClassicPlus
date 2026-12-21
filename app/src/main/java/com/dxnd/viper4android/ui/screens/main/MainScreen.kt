@@ -6,33 +6,23 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.PowerSettingsNew
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SpeakerGroup
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FabPosition
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -43,8 +33,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -62,11 +52,6 @@ import com.dxnd.viper4android.ui.screens.preset.PresetDialog
 import com.dxnd.viper4android.ui.screens.settings.SettingsDialog
 import com.dxnd.viper4android.ui.screens.settings.UpdateDialog
 import com.dxnd.viper4android.ui.screens.status.DriverStatusDialog
-import com.dxnd.viper4android.ui.theme.master_on_container_dark
-import com.dxnd.viper4android.ui.theme.master_on_container_light
-import com.dxnd.viper4android.ui.theme.master_on_onContainer_dark
-import com.dxnd.viper4android.ui.theme.master_on_onContainer_light
-import com.dxnd.viper4android.ui.theme.status_active_green
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -89,6 +74,7 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
     var showPresetDialog by remember { mutableStateOf(false) }
     var showDriverStatusDialog by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
+    var showSettingsMenu by remember { mutableStateOf(false) }
     var showDebugLog by remember { mutableStateOf(false) }
     var showDeviceDialog by remember { mutableStateOf(false) }
 
@@ -138,6 +124,14 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
         DriverStatusDialog(
             driverStatus = driverStatus,
             onDismiss = { showDriverStatusDialog = false },
+            onOpenDriverRepository = {
+                context.startActivity(
+                    Intent(
+                        Intent.ACTION_VIEW,
+                        "https://github.com/dungxnd/ViPERFX_RE".toUri(),
+                    ),
+                )
+            },
         )
     }
 
@@ -233,6 +227,25 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
     val updateCheckingStr = stringResource(R.string.update_checking)
     val updateNoApkStr = stringResource(R.string.update_no_apk_asset)
     val updateCheckFailedFmt = stringResource(R.string.update_check_failed)
+    val updateError = updateState.error
+    val updateErrorReason =
+        when {
+            updateError.equals("download failed", ignoreCase = true) -> {
+                stringResource(R.string.update_download_failed)
+            }
+
+            updateError.equals("No releases found", ignoreCase = true) -> {
+                stringResource(R.string.update_no_releases)
+            }
+
+            updateError?.startsWith("HTTP ", ignoreCase = true) == true -> {
+                stringResource(R.string.update_http_error, updateError.substringAfter(' ').trim())
+            }
+
+            else -> {
+                stringResource(R.string.update_unknown_error)
+            }
+        }
     LaunchedEffect(updateState.checking) {
         if (updateState.checking) {
             Toast.makeText(context, updateCheckingStr, Toast.LENGTH_SHORT).show()
@@ -241,7 +254,7 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
     LaunchedEffect(updateState.error) {
         val err = updateState.error
         if (err != null) {
-            Toast.makeText(context, updateCheckFailedFmt.format(err), Toast.LENGTH_LONG).show()
+            Toast.makeText(context, updateCheckFailedFmt.format(updateErrorReason), Toast.LENGTH_LONG).show()
             viewModel.dismissUpdate()
         }
     }
@@ -266,111 +279,82 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
     }
 
     Scaffold(
+        containerColor = Color.Black,
         topBar = {
             TopAppBar(
-                title = {
-                    Column {
-                        Text(stringResource(R.string.app_name))
-                        val deviceName = state.activeDeviceName
-                        if (deviceName.isNotEmpty()) {
-                            val dotColor =
-                                if (state.masterEnable) {
-                                    status_active_green
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Canvas(modifier = Modifier.size(5.dp)) {
-                                    drawCircle(dotColor)
-                                }
-                                Spacer(modifier = Modifier.width(5.dp))
-                                Text(
-                                    text = deviceName,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                title = { Text(stringResource(R.string.main_title)) },
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Black,
+                        titleContentColor = Color.White,
+                        actionIconContentColor = Color.White,
+                    ),
+                actions = {
+                    IconButton(onClick = { showPresetDialog = true }) {
+                        Icon(
+                            Icons.Default.Description,
+                            contentDescription = stringResource(R.string.menu_presets),
+                        )
+                    }
+                    IconButton(onClick = { showDriverStatusDialog = true }) {
+                        Icon(
+                            Icons.Default.Memory,
+                            contentDescription = stringResource(R.string.menu_driver_status),
+                        )
+                    }
+                    Box {
+                        IconButton(onClick = { showSettingsMenu = true }) {
+                            BadgedBox(
+                                badge = {
+                                    if (updateState.newerReleases.isNotEmpty()) {
+                                        Badge()
+                                    }
+                                },
+                            ) {
+                                Icon(
+                                    Icons.Default.Settings,
+                                    contentDescription = stringResource(R.string.menu_settings),
+                                )
+                            }
+                        }
+                        DropdownMenu(
+                            expanded = showSettingsMenu,
+                            onDismissRequest = { showSettingsMenu = false },
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.menu_settings)) },
+                                onClick = {
+                                    showSettingsMenu = false
+                                    showSettingsDialog = true
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.menu_devices)) },
+                                onClick = {
+                                    showSettingsMenu = false
+                                    showDeviceDialog = true
+                                },
+                            )
+                            if (debugMode) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.debug_log_title)) },
+                                    leadingIcon = {
+                                        Icon(
+                                            Icons.Default.BugReport,
+                                            contentDescription = null,
+                                        )
+                                    },
+                                    onClick = {
+                                        showSettingsMenu = false
+                                        showDebugLog = true
+                                    },
                                 )
                             }
                         }
                     }
                 },
-                colors =
-                    TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        titleContentColor = MaterialTheme.colorScheme.onSurface,
-                        actionIconContentColor = MaterialTheme.colorScheme.onSurface,
-                    ),
-                actions = {
-                    if (debugMode) {
-                        IconButton(onClick = { showDebugLog = true }) {
-                            Icon(
-                                Icons.Default.BugReport,
-                                contentDescription = stringResource(R.string.debug_log_title),
-                            )
-                        }
-                    }
-                    IconButton(onClick = { showDeviceDialog = true }) {
-                        Icon(
-                            Icons.Filled.SpeakerGroup,
-                            contentDescription = stringResource(R.string.menu_devices),
-                        )
-                    }
-                    IconButton(onClick = { showDriverStatusDialog = true }) {
-                        Icon(
-                            Icons.Default.Info,
-                            contentDescription = stringResource(R.string.menu_driver_status),
-                        )
-                    }
-                    IconButton(onClick = { showPresetDialog = true }) {
-                        Icon(
-                            Icons.Default.LibraryMusic,
-                            contentDescription = stringResource(R.string.menu_presets),
-                        )
-                    }
-                    IconButton(onClick = { showSettingsDialog = true }) {
-                        BadgedBox(
-                            badge = {
-                                if (updateState.newerReleases.isNotEmpty()) {
-                                    Badge()
-                                }
-                            },
-                        ) {
-                            Icon(
-                                Icons.Default.Settings,
-                                contentDescription = stringResource(R.string.menu_settings),
-                            )
-                        }
-                    }
-                },
             )
         },
-        floatingActionButton = {
-            val masterOn = state.masterEnable
-            val darkTheme = isSystemInDarkTheme()
-            val containerColor =
-                when {
-                    !masterOn -> MaterialTheme.colorScheme.errorContainer
-                    darkTheme -> master_on_container_dark
-                    else -> master_on_container_light
-                }
-            val onContainerColor =
-                when {
-                    !masterOn -> MaterialTheme.colorScheme.onErrorContainer
-                    darkTheme -> master_on_onContainer_dark
-                    else -> master_on_onContainer_light
-                }
-            FloatingActionButton(
-                onClick = { viewModel.setMasterEnabled(!masterOn) },
-                shape = MaterialTheme.shapes.large,
-                containerColor = containerColor,
-                contentColor = onContainerColor,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.PowerSettingsNew,
-                    contentDescription = stringResource(R.string.master_enable),
-                )
-            }
-        },
-        floatingActionButtonPosition = FabPosition.End,
     ) { paddingValues ->
         EffectList(
             state = state,
@@ -394,10 +378,8 @@ private fun EffectList(
     )
     LazyColumn(
         modifier = modifier.fillMaxSize().graphicsLayer { this.alpha = alpha },
-        contentPadding = PaddingValues(bottom = 88.dp),
+        contentPadding = PaddingValues(bottom = 12.dp),
     ) {
-        item { Spacer(modifier = Modifier.height(8.dp)) }
-        item { EffectGroupHeader(stringResource(R.string.effects_classic_group)) }
         item { MasterLimiterRows(state, viewModel) }
         item { PlaybackGainSection(state, viewModel) }
         item { FetCompressorSection(state, viewModel) }
@@ -414,7 +396,6 @@ private fun EffectList(
         item { ViperBassSection(state, viewModel) }
         item { ViperClaritySection(state, viewModel) }
         item { AnalogXSection(state, viewModel) }
-        item { EffectGroupHeader(stringResource(R.string.effects_advanced_group)) }
         item { LUFSTargetingSection(state, viewModel) }
         item { MultibandCompressorSection(state, viewModel) }
         item { DynamicEqSection(state, viewModel) }
@@ -424,14 +405,4 @@ private fun EffectList(
         item { AuditoryProtectionSection(state, viewModel) }
         item { SpeakerOptSection(state, viewModel) }
     }
-}
-
-@Composable
-private fun EffectGroupHeader(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 18.dp, bottom = 4.dp),
-    )
 }
