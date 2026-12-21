@@ -110,20 +110,18 @@ fun ThinTrackSlider(
     val activeColor = if (enabled) Color(0xFF00D982) else Color(0xFF686868)
     val inactiveColor = if (enabled) Color(0xFF4B4B4B) else Color(0xFF383838)
     val sliderColors =
-        remember {
-            SliderDefaults.colors(
-                thumbColor = Color.Transparent,
-                activeTrackColor = Color.Transparent,
-                inactiveTrackColor = Color.Transparent,
-                activeTickColor = Color.Transparent,
-                inactiveTickColor = Color.Transparent,
-                disabledThumbColor = Color.Transparent,
-                disabledActiveTrackColor = Color.Transparent,
-                disabledInactiveTrackColor = Color.Transparent,
-                disabledActiveTickColor = Color.Transparent,
-                disabledInactiveTickColor = Color.Transparent,
-            )
-        }
+        SliderDefaults.colors(
+            thumbColor = Color.Transparent,
+            activeTrackColor = Color.Transparent,
+            inactiveTrackColor = Color.Transparent,
+            activeTickColor = Color.Transparent,
+            inactiveTickColor = Color.Transparent,
+            disabledThumbColor = Color.Transparent,
+            disabledActiveTrackColor = Color.Transparent,
+            disabledInactiveTrackColor = Color.Transparent,
+            disabledActiveTickColor = Color.Transparent,
+            disabledInactiveTickColor = Color.Transparent,
+        )
 
     Slider(
         value = value,
