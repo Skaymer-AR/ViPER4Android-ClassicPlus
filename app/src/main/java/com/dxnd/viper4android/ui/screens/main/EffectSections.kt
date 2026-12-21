@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -59,8 +60,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -74,7 +73,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
@@ -82,7 +80,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -235,24 +232,26 @@ fun EffectSection(
                             ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Switch(
+                    Box(
                         modifier =
                             Modifier
-                                .graphicsLayer {
-                                    scaleX = 0.62f
-                                    scaleY = 0.62f
-                                }.clearAndSetSemantics {},
-                        colors =
-                            SwitchDefaults.colors(
-                                checkedThumbColor = Color(0xFF00C477),
-                                checkedTrackColor = Color(0xFF006B3B),
-                                checkedBorderColor = Color.Transparent,
-                                uncheckedThumbColor = Color(0xFF292929),
-                                uncheckedTrackColor = Color(0xFF202020),
-                                uncheckedBorderColor = Color(0xFF202020),
-                            ),
-                        checked = enabled,
-                        onCheckedChange = null,
+                                .width(36.dp)
+                                .height(8.dp)
+                                .background(
+                                    color = if (enabled) Color(0xFF006B3B) else Color(0xFF292929),
+                                    shape = CircleShape,
+                                ),
+                    )
+                    Box(
+                        modifier =
+                            Modifier
+                                .align(if (enabled) Alignment.CenterEnd else Alignment.CenterStart)
+                                .padding(horizontal = 6.dp)
+                                .size(20.dp)
+                                .background(
+                                    color = if (enabled) Color(0xFF00D982) else Color(0xFF383838),
+                                    shape = CircleShape,
+                                ),
                     )
                 }
             } else if (toggleOnly) {
