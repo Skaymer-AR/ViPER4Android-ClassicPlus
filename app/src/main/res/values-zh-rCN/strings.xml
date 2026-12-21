@@ -4,7 +4,6 @@
     <string name="notification_channel_name">音频处理</string>
     <string name="notification_channel_description">当 ViPER4Android 正在处理音频时显示</string>
     <string name="notification_title">ViPER4Android ClassicPlus</string>
-    <string name="action_close">关闭</string>
     <string name="effects_classic_group">经典效果</string>
     <string name="effects_advanced_group">高级效果</string>
     <string name="notification_text">音频处理已激活</string>

@@ -4,7 +4,6 @@
     <string name="notification_channel_name">Обработка аудио</string>
     <string name="notification_channel_description">Показывать когда ViPER4Android обрабатывает аудио</string>
     <string name="notification_title">ViPER4Android ClassicPlus</string>
-    <string name="action_close">Закрыть</string>
     <string name="effects_classic_group">Основные эффекты</string>
     <string name="effects_advanced_group">Дополнительные эффекты</string>
     <string name="notification_text">Обработка аудио активна</string>

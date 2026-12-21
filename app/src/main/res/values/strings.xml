@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ViPER4Android ClassicPlus</string>
-    <string name="action_close">Close</string>
     <string name="effects_classic_group">Classic effects</string>
     <string name="effects_advanced_group">Advanced effects</string>
     <string name="notification_channel_name">Audio Processing</string>
