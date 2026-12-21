@@ -1,5 +1,6 @@
 package com.dxnd.viper4android.ui.screens.main
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,13 +15,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AmpStories
 import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.BlurCircular
 import androidx.compose.material.icons.filled.BlurOn
+import androidx.compose.material.icons.filled.Brightness7
 import androidx.compose.material.icons.filled.CandlestickChart
 import androidx.compose.material.icons.filled.Compress
 import androidx.compose.material.icons.filled.CrisisAlert
@@ -35,15 +40,19 @@ import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.SettingsInputComponent
+import androidx.compose.material.icons.filled.SettingsPower
 import androidx.compose.material.icons.filled.SpatialAudio
+import androidx.compose.material.icons.filled.Speaker
 import androidx.compose.material.icons.filled.SpeakerPhone
 import androidx.compose.material.icons.filled.SurroundSound
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VerticalAlignCenter
+import androidx.compose.material.icons.filled.VolumeDown
 import androidx.compose.material.icons.filled.Waves
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -65,6 +74,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
@@ -72,11 +82,13 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dxnd.viper4android.R
 import com.dxnd.viper4android.effect.AnalogXState
@@ -133,6 +145,7 @@ fun EffectSection(
     descriptionRes: Int,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
+    iconLabel: String? = null,
     hasEnableSwitch: Boolean = true,
     toggleOnly: Boolean = false,
     content: @Composable () -> Unit,
@@ -145,21 +158,38 @@ fun EffectSection(
         stringResource(
             if (showSettings) R.string.effect_settings_expanded else R.string.effect_settings_collapsed,
         )
-    val itemAlpha = if (enabled) 1f else 0.5f
+    val itemAlpha = if (enabled) 1f else 0.4f
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (icon != null) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(22.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = itemAlpha),
-                )
-                Spacer(modifier = Modifier.width(16.dp))
+            if (icon != null || iconLabel != null) {
+                if (iconLabel != null) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(20.dp)
+                                .background(Color(0xFFBDBDBD).copy(alpha = itemAlpha), RoundedCornerShape(2.dp)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = iconLabel,
+                            color = Color(0xFF111111),
+                            fontSize = 6.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                } else {
+                    Icon(
+                        imageVector = icon!!,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = Color(0xFF8F8F8F).copy(alpha = itemAlpha),
+                    )
+                }
+                Spacer(modifier = Modifier.width(36.dp))
             }
             Column(
                 modifier =
@@ -186,29 +216,45 @@ fun EffectSection(
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = itemAlpha),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Normal,
+                    color = Color(0xFFBDBDBD).copy(alpha = itemAlpha),
                 )
             }
             Spacer(modifier = Modifier.width(8.dp))
             if (hasEnableSwitch) {
-                Switch(
+                Box(
                     modifier =
-                        Modifier.semantics {
-                            contentDescription = switchDescription
-                        },
-                    colors =
-                        SwitchDefaults.colors(
-                            checkedThumbColor = Color(0xFF00A861),
-                            checkedTrackColor = Color(0xFF006F3D),
-                            uncheckedThumbColor = Color(0xFF292929),
-                            uncheckedTrackColor = Color(0xFF1C1C1C),
-                            uncheckedBorderColor = Color(0xFF292929),
-                        ),
-                    checked = enabled,
-                    onCheckedChange = onEnabledChange,
-                )
+                        Modifier
+                            .size(48.dp)
+                            .semantics { contentDescription = switchDescription }
+                            .toggleable(
+                                value = enabled,
+                                role = Role.Switch,
+                                onValueChange = onEnabledChange,
+                            ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Switch(
+                        modifier =
+                            Modifier
+                                .graphicsLayer {
+                                    scaleX = 0.62f
+                                    scaleY = 0.62f
+                                }.clearAndSetSemantics {},
+                        colors =
+                            SwitchDefaults.colors(
+                                checkedThumbColor = Color(0xFF00C477),
+                                checkedTrackColor = Color(0xFF006B3B),
+                                checkedBorderColor = Color.Transparent,
+                                uncheckedThumbColor = Color(0xFF292929),
+                                uncheckedTrackColor = Color(0xFF202020),
+                                uncheckedBorderColor = Color(0xFF202020),
+                            ),
+                        checked = enabled,
+                        onCheckedChange = null,
+                    )
+                }
             } else if (toggleOnly) {
                 Spacer(modifier = Modifier.height(48.dp))
             }
@@ -218,15 +264,11 @@ fun EffectSection(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(start = 54.dp, end = 16.dp, bottom = 12.dp),
+                        .padding(start = 72.dp, end = 16.dp, bottom = 12.dp),
             ) {
                 content()
             }
         }
-        HorizontalDivider(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            color = Color(0xFF292929),
-        )
     }
 
     if (showHelpDialog) {
@@ -335,7 +377,7 @@ fun PlaybackGainSection(
         enabled = enabled,
         onEnabledChange = viewModel::setPlaybackGainControlEnabled,
         descriptionRes = R.string.effect_desc_playback_gain_control,
-        icon = Icons.AutoMirrored.Filled.TrendingUp,
+        icon = Icons.Default.VolumeDown,
     ) {
         LabeledSlider(
             label = stringResource(R.string.label_strength),
@@ -481,7 +523,7 @@ fun FetCompressorSection(
         enabled = enabled,
         onEnabledChange = viewModel::setFetCompressorEnabled,
         descriptionRes = R.string.effect_desc_fet_compressor,
-        icon = Icons.Default.VerticalAlignCenter,
+        icon = Icons.Default.Memory,
     ) {
         LabeledSlider(
             label = stringResource(R.string.label_threshold),
@@ -1063,7 +1105,7 @@ fun DdcSection(
         enabled = enabled,
         onEnabledChange = viewModel::setDdcEnabled,
         descriptionRes = R.string.effect_desc_ddc,
-        icon = Icons.Default.SettingsInputComponent,
+        iconLabel = "DDC",
     ) {
         LabeledDropdown(
             label = stringResource(R.string.label_ddc_device),
@@ -1573,7 +1615,7 @@ fun DiffSurroundSection(
         enabled = enabled,
         onEnabledChange = viewModel::setDiffSurroundEnabled,
         descriptionRes = R.string.effect_desc_diff_surround,
-        icon = Icons.Default.SpatialAudio,
+        icon = Icons.Default.Brightness7,
     ) {
         LabeledSlider(
             label = stringResource(R.string.label_delay),
@@ -1781,7 +1823,7 @@ fun ReverberationSection(
         enabled = enabled,
         onEnabledChange = viewModel::setReverbEnabled,
         descriptionRes = R.string.effect_desc_reverb,
-        icon = Icons.Default.BlurOn,
+        icon = Icons.Default.Radio,
     ) {
         LabeledSlider(
             label = stringResource(R.string.label_reverb_room_size),
@@ -1894,7 +1936,7 @@ fun DynamicSystemSection(
         enabled = enabled,
         onEnabledChange = viewModel::setDynamicSystemEnabled,
         descriptionRes = R.string.effect_desc_dynamic_system,
-        icon = Icons.Default.CandlestickChart,
+        icon = Icons.Default.SettingsPower,
     ) {
         val presetName =
             dsPresets.find { it.id == dsPresetId }?.let { resolvePresetName(it) }
@@ -2110,7 +2152,7 @@ fun TubeSimulatorSection(
         enabled = enabled,
         onEnabledChange = viewModel::setTubeSimulatorEnabled,
         descriptionRes = R.string.effect_desc_tube_simulator,
-        icon = Icons.Default.MusicNote,
+        icon = Icons.Default.AmpStories,
     ) {
         LabeledSwitch(
             label = stringResource(R.string.label_tube_wdf_mode),
@@ -2286,7 +2328,7 @@ fun ViperBassSection(
         enabled = enabled,
         onEnabledChange = viewModel::setBassEnabled,
         descriptionRes = R.string.effect_desc_viper_bass,
-        icon = Icons.Default.GraphicEq,
+        icon = Icons.Default.Speaker,
     ) {
         LabeledDropdown(
             label = stringResource(R.string.label_mode),
@@ -2511,7 +2553,7 @@ fun AnalogXSection(
         enabled = enabled,
         onEnabledChange = viewModel::setAnalogXEnabled,
         descriptionRes = R.string.effect_desc_analogx,
-        icon = Icons.Default.Memory,
+        icon = Icons.Default.Tune,
     ) {
         LabeledDropdown(
             label = stringResource(R.string.label_mode),

@@ -288,15 +288,21 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
     }
 
     Scaffold(
-        containerColor = Color.Black,
+        containerColor = Color(0xFF111111),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.main_title)) },
+                title = {
+                    Text(
+                        text = stringResource(R.string.main_title),
+                        style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                    )
+                },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.Black,
-                        titleContentColor = Color.White,
-                        actionIconContentColor = Color.White,
+                        containerColor = Color(0xFF111111),
+                        titleContentColor = Color(0xFFBDBDBD),
+                        actionIconContentColor = Color(0xFF8F8F8F),
                     ),
                 actions = {
                     IconButton(onClick = { showPresetDialog = true }) {
