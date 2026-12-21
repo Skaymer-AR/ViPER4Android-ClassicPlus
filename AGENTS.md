@@ -1,0 +1,34 @@
+# ClassicPlus — engineering instructions
+
+## Goal
+Create a functional Android fork of ViPER4Android Frontier with a compact, classic-inspired audio-effect list and all modern Frontier functionality. Keep the design visually distinct (do not reproduce the proprietary classic APK pixel for pixel).
+
+Upstream: https://github.com/dungxnd/ViPER4Android-Frontier
+Initial upstream commit: 968e168158697bc7e097eec91eea5a2dc3ddaae6
+License: retain GPL-3.0, upstream attribution and source availability.
+
+## Phase 1 — UI only (first PR)
+- Start from Frontier's existing Kotlin/Jetpack Compose code. Do not decompile the proprietary APK.
+- Replace large effect cards with a compact list, small icons, clearly labeled switches, and dark neutral styling with an original accent palette. Use accessible 48dp minimum touch targets, good contrast and support for font scaling.
+- Each effect opens a dedicated settings panel (dialog, sheet or detail route); switches toggle the real effect without opening details. Keep toggle-only effects usable. Keep all 24 existing section entries, controls and help text. Provide a separate Advanced view or grouping for modern options, without hiding enabled state or removing functionality.
+- Preserve master power, driver status, presets, device profiles, global/per-app mode, and settings. Keep localization functional.
+- Reuse existing effect content and ViewModel actions. Do not alter parameters, DSP behavior, HAL detection, dispatchers, serialization or service behavior in the first UI PR.
+- Avoid concurrent use of two apps controlling the same audio effect. Assess package identity, driver compatibility, privileged installation and signing before changing applicationId. Do not promise in-place upgrade over upstream's differently signed build.
+- Rename app display name to ClassicPlus. Keep the original source attribution. Audit update checker so it cannot suggest installing an incompatible upstream APK.
+
+## Phase 2 — preset compatibility
+- Implement native XML import in addition to Frontier's JSON import. Use the official upstream mapping as a reference: https://github.com/likelikeslike/ViPER4Android/blob/main/tools/convert_preset.py
+- Audit exact schema and units of the pinned Frontier branch before mapping. Validate old decimal EQ values, bass/clarity, enable flags, grouped IDs, missing fields and unsupported values. Do not multiply values arbitrarily. Fill absent effects with safe neutral defaults rather than copying unrelated active effects. Validate JSON schema and arrays; reject malformed input visibly.
+- Add regression fixtures using synthetic non-private presets and verify round-trip; do not publish personal presets or device data. Support batch import via SAF, preserve distinct names and report per-file failures.
+
+## Phase 3 — sound and hardware
+- Keep the Frontier-compatible driver and DSP as the modern default; separate UI changes from DSP changes.
+- Driver: https://github.com/dungxnd/ViPERFX_RE ; DSP: https://github.com/dungxnd/ViPERDSP.
+- Compare classic vs modern DSP empirically using matched levels and identical effect settings; investigate EQ units, limiter/gain staging, bass and clipping. A newer engine is not proof of better audio. Do not claim classic sound parity without tests.
+- Target Android 16, ARM64, KernelSU Next, AIDL/HIDL as supported by the actual device. Avoid installing or flashing any module automatically. Document driver compatibility and safe rollback; do not modify boot images or make unsupported SELinux changes.
+
+## Build, verification and delivery
+- Use existing Gradle wrapper and dependency versions initially. Inspect CI, disable inherited automatic upstream-style releases until verified, add/adjust build-only CI for PRs (debug APK artifact) if necessary.
+- Build and run available checks, plus UI and preset tests. Report exact commands, results and blockers. Test on-device only with explicit confirmation; distinguish runtime verification from compilation/static validation.
+- Work on a feature branch and open a PR for review; do not merge or publish a release automatically. Keep changes small, reviewable, and do not include secrets, APK signing keys or personal user data.
+- First deliverable: working UI refactor, preserved behavior, build artifact if build succeeds, concise change report and hardware test checklist.
