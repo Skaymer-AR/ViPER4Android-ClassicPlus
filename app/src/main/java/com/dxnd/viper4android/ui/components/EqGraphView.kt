@@ -394,28 +394,23 @@ fun EqEditDialog(
                                 onBandsChange(list)
                             }
 
-                            Row(
-                                modifier = Modifier.fillMaxWidth().height(52.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
+                            Column(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                                 Text(
                                     text = label,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Color(0xFFF2F2F2),
+                                )
+                                Text(
+                                    text = "${"%.1f".format(localBands[index])}dB",
                                     style = MaterialTheme.typography.bodySmall,
-                                    modifier = Modifier.width(48.dp),
+                                    color = Color(0xFFBDBDBD),
+                                    modifier = Modifier.clickable { showBandEdit = true },
+                                    maxLines = 1,
                                 )
                                 ThinTrackSlider(
                                     value = localBands[index],
                                     onValueChange = { applyBandChange(it) },
                                     valueRange = DB_MIN..DB_MAX,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Text(
-                                    text = "${"%.1f".format(localBands[index])}dB",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.width(56.dp).clickable { showBandEdit = true },
-                                    maxLines = 1,
                                 )
                             }
 
