@@ -218,7 +218,7 @@ fun EffectSection(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Normal,
-                    color = Color(0xFFBDBDBD).copy(alpha = itemAlpha),
+                    color = Color(0xFFF2F2F2).copy(alpha = itemAlpha),
                 )
             }
             Spacer(modifier = Modifier.width(8.dp))

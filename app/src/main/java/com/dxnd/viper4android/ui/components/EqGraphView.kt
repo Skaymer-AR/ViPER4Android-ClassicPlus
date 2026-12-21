@@ -24,8 +24,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -405,16 +403,11 @@ fun EqEditDialog(
                                     style = MaterialTheme.typography.bodySmall,
                                     modifier = Modifier.width(48.dp),
                                 )
-                                Slider(
+                                ThinTrackSlider(
                                     value = localBands[index],
                                     onValueChange = { applyBandChange(it) },
                                     valueRange = DB_MIN..DB_MAX,
                                     modifier = Modifier.weight(1f),
-                                    colors =
-                                        SliderDefaults.colors(
-                                            activeTickColor = Color.Transparent,
-                                            inactiveTickColor = Color.Transparent,
-                                        ),
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Text(

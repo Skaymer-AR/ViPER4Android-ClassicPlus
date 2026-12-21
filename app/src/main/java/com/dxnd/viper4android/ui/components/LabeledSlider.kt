@@ -1,16 +1,25 @@
 package com.dxnd.viper4android.ui.components
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -18,10 +27,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.dxnd.viper4android.R
@@ -51,54 +62,27 @@ fun LabeledSlider(
     var showEditDialog by remember { mutableStateOf(false) }
     val canEdit = enabled && edit != null
 
-    Column(modifier = modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f),
-            )
-            val valueModifier =
-                if (canEdit) {
-                    Modifier.clickable { showEditDialog = true }
-                } else {
-                    Modifier
-                }.padding(horizontal = 8.dp, vertical = 4.dp)
-            Text(
-                text = valueLabel ?: value.roundToInt().toString(),
-                style = MaterialTheme.typography.bodyMedium,
-                color =
-                    if (canEdit) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                modifier = valueModifier,
-            )
-        }
-        val hideTicks = steps == 0 || steps >= 10
-        Slider(
+    Column(modifier = modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Normal,
+            color = if (enabled) Color(0xFFF2F2F2) else Color(0xFF737373),
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            text = valueLabel ?: value.roundToInt().toString(),
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (enabled) Color(0xFFBDBDBD) else Color(0xFF686868),
+            modifier = if (canEdit) Modifier.clickable { showEditDialog = true } else Modifier,
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        ThinTrackSlider(
             value = value,
             onValueChange = onValueChange,
             valueRange = valueRange,
             steps = steps,
             enabled = enabled,
-            modifier = Modifier.fillMaxWidth(),
-            colors =
-                if (hideTicks) {
-                    SliderDefaults.colors(
-                        activeTickColor = Color.Transparent,
-                        inactiveTickColor = Color.Transparent,
-                        disabledActiveTickColor = Color.Transparent,
-                        disabledInactiveTickColor = Color.Transparent,
-                    )
-                } else {
-                    SliderDefaults.colors()
-                },
         )
     }
 
@@ -109,6 +93,70 @@ fun LabeledSlider(
             onDismiss = { showEditDialog = false },
         )
     }
+}
+
+@Composable
+fun ThinTrackSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    valueRange: ClosedFloatingPointRange<Float>,
+    modifier: Modifier = Modifier,
+    steps: Int = 0,
+    enabled: Boolean = true,
+) {
+    val sliderState = remember(steps, valueRange) { SliderState(value, steps, valueRange) }
+    sliderState.value = value
+
+    val interactionSource = remember { MutableInteractionSource() }
+    val activeColor = if (enabled) Color(0xFF00D982) else Color(0xFF686868)
+    val inactiveColor = if (enabled) Color(0xFF4B4B4B) else Color(0xFF383838)
+    val sliderColors =
+        remember {
+            SliderDefaults.colors(
+                thumbColor = Color.Transparent,
+                activeTrackColor = Color.Transparent,
+                inactiveTrackColor = Color.Transparent,
+                activeTickColor = Color.Transparent,
+                inactiveTickColor = Color.Transparent,
+                disabledThumbColor = Color.Transparent,
+                disabledActiveTrackColor = Color.Transparent,
+                disabledInactiveTrackColor = Color.Transparent,
+                disabledActiveTickColor = Color.Transparent,
+                disabledInactiveTickColor = Color.Transparent,
+            )
+        }
+
+    Slider(
+        state = sliderState,
+        onValueChange = onValueChange,
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
+        enabled = enabled,
+        interactionSource = interactionSource,
+        colors = sliderColors,
+        thumb = {
+            Box(
+                modifier = Modifier.size(12.dp).background(activeColor, CircleShape),
+            )
+        },
+        track = { state ->
+            Canvas(modifier = Modifier.fillMaxWidth().height(2.dp)) {
+                val range = state.trackRange
+                val fraction =
+                    if (range.endInclusive == range.start) {
+                        0f
+                    } else {
+                        ((state.value - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
+                    }
+                val activeEnd = size.width * fraction
+                val centerY = size.height / 2f
+                val start = Offset(0f, centerY)
+                val end = Offset(size.width, centerY)
+                val trackWidth = 2.dp.toPx()
+                drawLine(inactiveColor, start, end, trackWidth, StrokeCap.Round)
+                drawLine(activeColor, start, Offset(activeEnd, centerY), trackWidth, StrokeCap.Round)
+            }
+        },
+    )
 }
 
 @Composable
