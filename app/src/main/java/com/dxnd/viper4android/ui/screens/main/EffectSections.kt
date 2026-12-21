@@ -22,7 +22,6 @@ import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.BlurCircular
 import androidx.compose.material.icons.filled.BlurOn
 import androidx.compose.material.icons.filled.CandlestickChart
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Compress
 import androidx.compose.material.icons.filled.CrisisAlert
 import androidx.compose.material.icons.filled.Delete
@@ -48,7 +47,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.PrimaryTabRow
@@ -57,7 +55,6 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -77,12 +74,36 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dxnd.viper4android.R
-import com.dxnd.viper4android.effect.EffectState
+import com.dxnd.viper4android.effect.AnalogXState
+import com.dxnd.viper4android.effect.BassMonoState
+import com.dxnd.viper4android.effect.BassState
+import com.dxnd.viper4android.effect.ClarityState
+import com.dxnd.viper4android.effect.ConvolverState
+import com.dxnd.viper4android.effect.CureState
+import com.dxnd.viper4android.effect.DdcState
+import com.dxnd.viper4android.effect.DiffSurroundState
+import com.dxnd.viper4android.effect.DynamicEqState
+import com.dxnd.viper4android.effect.DynamicSystemState
 import com.dxnd.viper4android.effect.Effects
+import com.dxnd.viper4android.effect.EqState
+import com.dxnd.viper4android.effect.FetCompressorState
+import com.dxnd.viper4android.effect.FieldSurroundState
+import com.dxnd.viper4android.effect.HeadphoneSurroundState
+import com.dxnd.viper4android.effect.LufsState
+import com.dxnd.viper4android.effect.MultibandCompressorState
+import com.dxnd.viper4android.effect.OutputState
+import com.dxnd.viper4android.effect.PlaybackGainControlState
+import com.dxnd.viper4android.effect.PsychoacousticBassState
+import com.dxnd.viper4android.effect.ReverbState
+import com.dxnd.viper4android.effect.SpeakerCorrectionState
+import com.dxnd.viper4android.effect.SpectrumExtensionState
+import com.dxnd.viper4android.effect.StereoImagerState
+import com.dxnd.viper4android.effect.TubeSimulatorState
 import com.dxnd.viper4android.ui.components.EqCurveGraph
 import com.dxnd.viper4android.ui.components.EqEditDialog
 import com.dxnd.viper4android.ui.components.LabeledDropdown
@@ -120,6 +141,10 @@ fun EffectSection(
     var showHelpDialog by rememberSaveable { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
     val switchDescription = stringResource(R.string.effect_switch_accessibility, title)
+    val settingsDescription =
+        stringResource(
+            if (showSettings) R.string.effect_settings_expanded else R.string.effect_settings_collapsed,
+        )
     val itemAlpha = if (enabled) 1f else 0.5f
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -147,14 +172,16 @@ fun EffectSection(
                                 if (toggleOnly) {
                                     onEnabledChange(!enabled)
                                 } else {
-                                    showSettings = true
+                                    showSettings = !showSettings
                                 }
                             },
                             onLongClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 showHelpDialog = true
                             },
-                        ),
+                        ).semantics {
+                            if (!toggleOnly) stateDescription = settingsDescription
+                        },
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(
@@ -186,53 +213,20 @@ fun EffectSection(
                 Spacer(modifier = Modifier.height(48.dp))
             }
         }
-        HorizontalDivider(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            color = Color(0xFF292929),
-        )
-    }
-
-    if (showSettings && !toggleOnly) {
-        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        val maxHeight =
-            with(LocalDensity.current) {
-                (
-                    LocalWindowInfo.current.containerSize.height
-                        .toDp() * 0.82f
-                )
-            }
-        ModalBottomSheet(
-            onDismissRequest = { showSettings = false },
-            sheetState = sheetState,
-        ) {
+        if (showSettings && !toggleOnly) {
             Column(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .heightIn(max = maxHeight)
-                        .verticalScroll(rememberScrollState())
-                        .padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
+                        .padding(start = 54.dp, end = 16.dp, bottom = 12.dp),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.weight(1f),
-                    )
-                    IconButton(onClick = { showSettings = false }) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = stringResource(R.string.action_close),
-                        )
-                    }
-                }
                 content()
             }
         }
+        HorizontalDivider(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            color = Color(0xFF292929),
+        )
     }
 
     if (showHelpDialog) {
@@ -260,19 +254,20 @@ fun EffectSection(
 
 @Composable
 fun MasterLimiterRows(
-    state: EffectState,
+    output: OutputState,
+    masterEnabled: Boolean,
     viewModel: MainViewModel,
 ) {
-    val outputVolume = state.out.volume
-    val channelPan = state.out.channelPan
-    val limiter = state.out.limiter
+    val outputVolume = output.volume
+    val channelPan = output.channelPan
+    val limiter = output.limiter
     val gainDb = if (outputVolume > 0) rawToDb(outputVolume) else -99.9
     val limDb = if (limiter > 0) rawToDb(limiter) else -99.9
     val left = 50 - channelPan / 2
     val right = 50 + channelPan / 2
     EffectSection(
         title = stringResource(R.string.section_master_limiter),
-        enabled = state.masterEnable,
+        enabled = masterEnabled,
         onEnabledChange = viewModel::setMasterEnabled,
         descriptionRes = R.string.effect_desc_master_limiter,
         icon = Icons.Default.PowerSettingsNew,
@@ -326,10 +321,10 @@ fun MasterLimiterRows(
 
 @Composable
 fun PlaybackGainSection(
-    state: EffectState,
+    state: PlaybackGainControlState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.playbackGainControl
+    val vals = state
     val enabled = vals.enable
     val strength = vals.strength
     val maxGain = vals.maxGain
@@ -393,10 +388,10 @@ fun PlaybackGainSection(
 
 @Composable
 fun LUFSTargetingSection(
-    state: EffectState,
+    state: LufsState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.lufs
+    val vals = state
     val enabled = vals.enable
     val target = vals.target
     val maxGain = vals.maxGain
@@ -459,10 +454,10 @@ fun LUFSTargetingSection(
 
 @Composable
 fun FetCompressorSection(
-    state: EffectState,
+    state: FetCompressorState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.fetCompressor
+    val vals = state
     val enabled = vals.enable
     val threshold = vals.threshold
     val ratio = vals.ratio
@@ -700,10 +695,10 @@ fun FetCompressorSection(
 
 @Composable
 fun MultibandCompressorSection(
-    state: EffectState,
+    state: MultibandCompressorState,
     viewModel: MainViewModel,
 ) {
-    val multibandCompressorVals = state.multibandCompressor
+    val multibandCompressorVals = state
     val enabled = multibandCompressorVals.enable
 
     val crossoverDefaults = listOf(120, 500, 4000, 8000)
@@ -1052,10 +1047,10 @@ fun MultibandCompressorSection(
 
 @Composable
 fun DdcSection(
-    state: EffectState,
+    state: DdcState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.ddc
+    val vals = state
     val enabled = vals.enable
     val device = vals.device
 
@@ -1085,10 +1080,10 @@ fun DdcSection(
 
 @Composable
 fun SpectrumExtensionSection(
-    state: EffectState,
+    state: SpectrumExtensionState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.spectrumExtension
+    val vals = state
     val enabled = vals.enable
     val strength = vals.strength
     val exciter = vals.exciter
@@ -1136,10 +1131,10 @@ fun SpectrumExtensionSection(
 
 @Composable
 fun EqualizerSection(
-    state: EffectState,
+    state: EqState,
     viewModel: MainViewModel,
 ) {
-    val eqVals = state.eq
+    val eqVals = state
     val enabled = eqVals.enable
     val bandCount = eqVals.bandCount
     val presetId = eqVals.presetId
@@ -1168,7 +1163,13 @@ fun EqualizerSection(
         var showEqDialog by remember { mutableStateOf(false) }
 
         val bandCounts = listOf(10, 15, 25, 31)
-        val bandCountOptions = bandCounts.map { stringResource(R.string.label_eq_n_bands, it) }
+        val bandCountOptions =
+            bandCounts.map { count ->
+                stringResource(
+                    if (count == 10) R.string.label_eq_n_bands else R.string.label_eq_n_bands_new,
+                    count,
+                )
+            }
         val bandCountIndex =
             when (bandCount) {
                 15 -> 1
@@ -1210,10 +1211,10 @@ fun EqualizerSection(
 
 @Composable
 fun DynamicEqSection(
-    state: EffectState,
+    state: DynamicEqState,
     viewModel: MainViewModel,
 ) {
-    val dynVals = state.dynamicEq
+    val dynVals = state
     val enabled = dynVals.enable
     val bandCount = dynVals.bandCount
 
@@ -1446,10 +1447,10 @@ fun DynamicEqSection(
 
 @Composable
 fun ConvolverSection(
-    state: EffectState,
+    state: ConvolverState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.convolver
+    val vals = state
     val enabled = vals.enable
     val kernel = vals.kernelFile
     val crossChannel = vals.crossChannel
@@ -1493,10 +1494,10 @@ fun ConvolverSection(
 
 @Composable
 fun FieldSurroundSection(
-    state: EffectState,
+    state: FieldSurroundState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.fieldSurround
+    val vals = state
     val enabled = vals.enable
     val widening = vals.widening
     val midImage = vals.midImage
@@ -1557,10 +1558,10 @@ fun FieldSurroundSection(
 
 @Composable
 fun DiffSurroundSection(
-    state: EffectState,
+    state: DiffSurroundState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.diffSurround
+    val vals = state
     val enabled = vals.enable
     val delay = vals.delay
     val reverse = vals.reverse
@@ -1631,10 +1632,10 @@ fun DiffSurroundSection(
 
 @Composable
 fun StereoImagerSection(
-    state: EffectState,
+    state: StereoImagerState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.stereoImager
+    val vals = state
     val enabled = vals.enable
     val lowWidth = vals.lowWidth
     val midWidth = vals.midWidth
@@ -1731,10 +1732,10 @@ fun StereoImagerSection(
 
 @Composable
 fun HeadphoneSurroundSection(
-    state: EffectState,
+    state: HeadphoneSurroundState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.headphoneSurround
+    val vals = state
     val enabled = vals.enable
     val quality = vals.quality
 
@@ -1764,10 +1765,10 @@ fun HeadphoneSurroundSection(
 
 @Composable
 fun ReverberationSection(
-    state: EffectState,
+    state: ReverbState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.reverb
+    val vals = state
     val enabled = vals.enable
     val roomSize = vals.roomSize
     val width = vals.width
@@ -1859,10 +1860,10 @@ fun ReverberationSection(
 
 @Composable
 fun DynamicSystemSection(
-    state: EffectState,
+    state: DynamicSystemState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.dynamicSystem
+    val vals = state
     val enabled = vals.enable
     val strength = vals.strength
     val dsPresetId = vals.presetId
@@ -1912,7 +1913,7 @@ fun DynamicSystemSection(
             TextButton(onClick = { showSaveDialog = true }) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.action_save))
+                Text(stringResource(R.string.action_save_new))
             }
             TextButton(
                 onClick = { dsPresetId?.let { onPresetDelete(it) } },
@@ -1924,7 +1925,7 @@ fun DynamicSystemSection(
                     modifier = Modifier.size(16.dp),
                 )
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.action_delete))
+                Text(stringResource(R.string.action_delete_new))
             }
             TextButton(onClick = onReset) {
                 Icon(
@@ -1933,7 +1934,7 @@ fun DynamicSystemSection(
                     modifier = Modifier.size(16.dp),
                 )
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.action_reset))
+                Text(stringResource(R.string.action_reset_new))
             }
         }
 
@@ -2091,10 +2092,10 @@ fun DynamicSystemSection(
 
 @Composable
 fun TubeSimulatorSection(
-    state: EffectState,
+    state: TubeSimulatorState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.tubeSimulator
+    val vals = state
     val enabled = vals.enable
     val model = vals.model
     val drive = vals.drive
@@ -2178,10 +2179,10 @@ fun TubeSimulatorSection(
 
 @Composable
 fun PsychoacousticBassSection(
-    state: EffectState,
+    state: PsychoacousticBassState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.psychoacousticBass
+    val vals = state
     val enabled = vals.enable
     val cutoff = vals.cutoff
     val intensity = vals.intensity
@@ -2263,10 +2264,10 @@ fun PsychoacousticBassSection(
 
 @Composable
 fun ViperBassSection(
-    state: EffectState,
+    state: BassState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.bass
+    val vals = state
     val enabled = vals.enable
     val mode = vals.mode
     val frequency = vals.frequency
@@ -2336,10 +2337,10 @@ fun ViperBassSection(
 
 @Composable
 fun ViperBassMonoSection(
-    state: EffectState,
+    state: BassMonoState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.bassMono
+    val vals = state
     val enabled = vals.enable
     val mode = vals.mode
     val frequency = vals.frequency
@@ -2409,10 +2410,10 @@ fun ViperBassMonoSection(
 
 @Composable
 fun ViperClaritySection(
-    state: EffectState,
+    state: ClarityState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.clarity
+    val vals = state
     val enabled = vals.enable
     val mode = vals.mode
     val gain = vals.gain
@@ -2457,10 +2458,10 @@ fun ViperClaritySection(
 
 @Composable
 fun AuditoryProtectionSection(
-    state: EffectState,
+    state: CureState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.cure
+    val vals = state
     val enabled = vals.enable
     val crossfeedPreset = vals.crossfeedPreset
 
@@ -2491,10 +2492,10 @@ fun AuditoryProtectionSection(
 
 @Composable
 fun AnalogXSection(
-    state: EffectState,
+    state: AnalogXState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.analogX
+    val vals = state
     val enabled = vals.enable
     val mode = vals.mode
 
@@ -2523,12 +2524,12 @@ fun AnalogXSection(
 
 @Composable
 fun SpeakerOptSection(
-    state: EffectState,
+    state: SpeakerCorrectionState,
     viewModel: MainViewModel,
 ) {
     EffectSection(
         title = stringResource(R.string.section_speaker_optimization),
-        enabled = state.speakerCorrection.enable,
+        enabled = state.enable,
         onEnabledChange = viewModel::setSpeakerCorrectionEnabled,
         descriptionRes = R.string.effect_desc_speaker_correction,
         icon = Icons.Default.SpeakerPhone,

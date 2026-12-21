@@ -4,6 +4,7 @@
     <string name="main_title">ViPER4Android</string>
     <string name="effects_classic_group">Classic effects</string>
     <string name="effects_advanced_group">Advanced effects</string>
+    <string name="section_new_features">New Features</string>
     <string name="notification_channel_name">Audio Processing</string>
     <string name="notification_channel_description">Shows when ViPER4Android is processing audio</string>
     <string name="notification_title">ViPER4Android ClassicPlus</string>
@@ -29,7 +30,7 @@
     <string name="label_strength">Strength</string>
     <string name="label_frequency">Frequency</string>
     <string name="label_width">Width</string>
-    <string name="label_depth">Depth</string>
+    <string name="label_depth">Depth — New</string>
     <string name="label_delay">Delay</string>
     <string name="label_mode">Mode</string>
     <string name="label_off">Off</string>
@@ -40,6 +41,8 @@
     <string name="label_medium">Medium</string>
     <string name="label_strong">Strong</string>
     <string name="effect_switch_accessibility">Toggle %1$s</string>
+    <string name="effect_settings_expanded">Settings expanded</string>
+    <string name="effect_settings_collapsed">Settings collapsed</string>
 
     <!-- Numeric input dialog -->
     <string name="dialog_value_range">Range: %1$s \u2013 %2$s</string>
@@ -89,12 +92,13 @@
 
     <!-- Spectrum Extension -->
     <string name="section_spectrum_extension">Spectrum Extension</string>
-    <string name="label_vse_exciter">Exciter</string>
+    <string name="label_vse_exciter">Exciter — New</string>
 
     <!-- Equalizer -->
     <string name="section_equalizer">FIR Equalizer</string>
     <string name="label_eq_bands">Band Count</string>
     <string name="label_eq_n_bands">%d Bands</string>
+    <string name="label_eq_n_bands_new">%1$d Bands — New</string>
     <string name="multiband_tab_sub">Sub</string>
     <string name="multiband_tab_low">Low</string>
     <string name="multiband_tab_mid">Mid</string>
@@ -121,9 +125,9 @@
 
     <!-- Differential Surround -->
     <string name="section_diff_surround">Differential Surround</string>
-    <string name="label_diff_surround_reverse">Reverse</string>
-    <string name="label_diff_surround_wet_dry_mix">Wet/Dry Mix</string>
-    <string name="label_diff_surround_lp_cutoff">LP Cutoff</string>
+    <string name="label_diff_surround_reverse">Reverse — New</string>
+    <string name="label_diff_surround_wet_dry_mix">Wet/Dry Mix — New</string>
+    <string name="label_diff_surround_lp_cutoff">LP Cutoff — New</string>
 
     <!-- Stereo Imager -->
     <string name="section_stereo_imager">Stereo Imager</string>
@@ -147,20 +151,20 @@
     <!-- Dynamic System -->
     <string name="section_dynamic_system">Dynamic System</string>
     <string name="label_dynamic_system_strength">Dynamic Bass Strength</string>
-    <string name="label_dynamic_system_x_low_freq">X Low Freq</string>
-    <string name="label_dynamic_system_x_high_freq">X High Freq</string>
-    <string name="label_dynamic_system_y_low_freq">Y Low Freq</string>
-    <string name="label_dynamic_system_y_high_freq">Y High Freq</string>
-    <string name="label_dynamic_system_side_gain_low">Side Gain Low</string>
-    <string name="label_dynamic_system_side_gain_high">Side Gain High</string>
+    <string name="label_dynamic_system_x_low_freq">X Low Freq — New</string>
+    <string name="label_dynamic_system_x_high_freq">X High Freq — New</string>
+    <string name="label_dynamic_system_y_low_freq">Y Low Freq — New</string>
+    <string name="label_dynamic_system_y_high_freq">Y High Freq — New</string>
+    <string name="label_dynamic_system_side_gain_low">Side Gain Low — New</string>
+    <string name="label_dynamic_system_side_gain_high">Side Gain High — New</string>
 
     <!-- Tube Simulator -->
     <string name="section_tube_simulator">Tube Simulator</string>
-    <string name="label_tube_type">Tube Type</string>
-    <string name="label_tube_drive">Tube Drive</string>
-    <string name="label_tube_mix">Tube Mix</string>
-    <string name="label_tube_hpf_cutoff">HPF Cutoff</string>
-    <string name="label_tube_wdf_mode">Use WDF processing</string>
+    <string name="label_tube_type">Tube Type — New</string>
+    <string name="label_tube_drive">Tube Drive — New</string>
+    <string name="label_tube_mix">Tube Mix — New</string>
+    <string name="label_tube_hpf_cutoff">HPF Cutoff — New</string>
+    <string name="label_tube_wdf_mode">Use WDF processing — New</string>
     <string name="label_tube_wdf_on">Wave Digital Filter triode model</string>
     <string name="label_tube_wdf_off">Static tube model</string>
 
@@ -173,7 +177,7 @@
 
     <!-- ViPER Bass -->
     <string name="section_viper_bass">ViPER Bass</string>
-    <string name="label_bass_anti_pop">Fade-in</string>
+    <string name="label_bass_anti_pop">Fade-in — New</string>
 
     <!-- ViPER Bass Mono -->
     <string name="section_viper_bass_mono">ViPER Bass Mono</string>
@@ -309,6 +313,9 @@
     <string name="action_load">Load</string>
     <string name="action_update">Update</string>
     <string name="action_delete">Delete</string>
+    <string name="action_save_new">Save — New</string>
+    <string name="action_delete_new">Delete — New</string>
+    <string name="action_reset_new">Reset — New</string>
     <string name="action_clear">Clear</string>
     <string name="action_ok">OK</string>
 

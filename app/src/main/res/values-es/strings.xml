@@ -4,6 +4,7 @@
     <string name="main_title">ViPER4Android</string>
     <string name="effects_classic_group">Efectos clásicos</string>
     <string name="effects_advanced_group">Efectos avanzados</string>
+    <string name="section_new_features">Funciones nuevas</string>
     <string name="notification_channel_name">Procesamiento de audio</string>
     <string name="notification_channel_description">Muestra cuando ViPER4Android está procesando audio</string>
     <string name="notification_title">ViPER4Android ClassicPlus</string>
@@ -29,7 +30,7 @@
     <string name="label_strength">Intensidad</string>
     <string name="label_frequency">Frecuencia</string>
     <string name="label_width">Ancho</string>
-    <string name="label_depth">Profundidad</string>
+    <string name="label_depth">Profundidad — Nuevo</string>
     <string name="label_delay">Retraso</string>
     <string name="label_mode">Modo</string>
     <string name="label_off">Desactivado</string>
@@ -40,6 +41,8 @@
     <string name="label_medium">Medio</string>
     <string name="label_strong">Intenso</string>
     <string name="effect_switch_accessibility">Activar o desactivar %1$s</string>
+    <string name="effect_settings_expanded">Ajustes desplegados</string>
+    <string name="effect_settings_collapsed">Ajustes contraídos</string>
 
     <!-- Numeric input dialog -->
     <string name="dialog_value_range">Rango: %1$s \u2013 %2$s</string>
@@ -89,12 +92,13 @@
 
     <!-- Spectrum Extension -->
     <string name="section_spectrum_extension">Extensión del espectro</string>
-    <string name="label_vse_exciter">Excitador</string>
+    <string name="label_vse_exciter">Excitador — Nuevo</string>
 
     <!-- Equalizer -->
     <string name="section_equalizer">Ecualizador FIR</string>
     <string name="label_eq_bands">Número de bandas</string>
     <string name="label_eq_n_bands">%d Bandas</string>
+    <string name="label_eq_n_bands_new">%1$d bandas — Nuevo</string>
     <string name="multiband_tab_sub">Subgraves</string>
     <string name="multiband_tab_low">Graves</string>
     <string name="multiband_tab_mid">Medios</string>
@@ -121,9 +125,9 @@
 
     <!-- Differential Surround -->
     <string name="section_diff_surround">Sonido envolvente diferencial</string>
-    <string name="label_diff_surround_reverse">Invertir canales</string>
-    <string name="label_diff_surround_wet_dry_mix">Mezcla procesada/original</string>
-    <string name="label_diff_surround_lp_cutoff">Frecuencia de corte paso bajo</string>
+    <string name="label_diff_surround_reverse">Invertir canales — Nuevo</string>
+    <string name="label_diff_surround_wet_dry_mix">Mezcla procesada/original — Nuevo</string>
+    <string name="label_diff_surround_lp_cutoff">Frecuencia de corte paso bajo — Nuevo</string>
 
     <!-- Stereo Imager -->
     <string name="section_stereo_imager">Imagen estéreo</string>
@@ -147,20 +151,20 @@
     <!-- Dynamic System -->
     <string name="section_dynamic_system">Sistema dinámico</string>
     <string name="label_dynamic_system_strength">Intensidad de graves dinámicos</string>
-    <string name="label_dynamic_system_x_low_freq">Frecuencia X baja</string>
-    <string name="label_dynamic_system_x_high_freq">Frecuencia X alta</string>
-    <string name="label_dynamic_system_y_low_freq">Frecuencia Y baja</string>
-    <string name="label_dynamic_system_y_high_freq">Frecuencia Y alta</string>
-    <string name="label_dynamic_system_side_gain_low">Ganancia lateral baja</string>
-    <string name="label_dynamic_system_side_gain_high">Ganancia lateral alta</string>
+    <string name="label_dynamic_system_x_low_freq">Frecuencia X baja — Nuevo</string>
+    <string name="label_dynamic_system_x_high_freq">Frecuencia X alta — Nuevo</string>
+    <string name="label_dynamic_system_y_low_freq">Frecuencia Y baja — Nuevo</string>
+    <string name="label_dynamic_system_y_high_freq">Frecuencia Y alta — Nuevo</string>
+    <string name="label_dynamic_system_side_gain_low">Ganancia lateral baja — Nuevo</string>
+    <string name="label_dynamic_system_side_gain_high">Ganancia lateral alta — Nuevo</string>
 
     <!-- Tube Simulator -->
     <string name="section_tube_simulator">Simulador de válvula</string>
-    <string name="label_tube_type">Tipo de tubo</string>
-    <string name="label_tube_drive">Excitación de válvula</string>
-    <string name="label_tube_mix">Mezcla de válvula</string>
-    <string name="label_tube_hpf_cutoff">Frecuencia de corte paso alto</string>
-    <string name="label_tube_wdf_mode">Usar procesamiento WDF</string>
+    <string name="label_tube_type">Tipo de tubo — Nuevo</string>
+    <string name="label_tube_drive">Excitación de válvula — Nuevo</string>
+    <string name="label_tube_mix">Mezcla de válvula — Nuevo</string>
+    <string name="label_tube_hpf_cutoff">Frecuencia de corte paso alto — Nuevo</string>
+    <string name="label_tube_wdf_mode">Usar procesamiento WDF — Nuevo</string>
     <string name="label_tube_wdf_on">Modelo de triodo con filtro digital de ondas</string>
     <string name="label_tube_wdf_off">Modelo de válvula estático</string>
 
@@ -173,7 +177,7 @@
 
     <!-- ViPER Bass -->
     <string name="section_viper_bass">ViPER Bass</string>
-    <string name="label_bass_anti_pop">Entrada gradual (Anti-Pop)</string>
+    <string name="label_bass_anti_pop">Entrada gradual (Anti-Pop) — Nuevo</string>
 
     <!-- ViPER Bass Mono -->
     <string name="section_viper_bass_mono">ViPER Bass Mono</string>
@@ -189,7 +193,7 @@
     <string name="section_analogx">AnalogX</string>
 
     <!-- Speaker Optimization -->
-    <string name="section_speaker_optimization">Optimización del altavoz</string>
+    <string name="section_speaker_optimization">Optimización de altavoces</string>
 
     <!-- Filter Type -->
     <string name="filter_peak">Pico</string>
@@ -309,6 +313,9 @@
     <string name="action_load">Cargar</string>
     <string name="action_update">Actualizar</string>
     <string name="action_delete">Eliminar</string>
+    <string name="action_save_new">Guardar — Nuevo</string>
+    <string name="action_delete_new">Eliminar — Nuevo</string>
+    <string name="action_reset_new">Restablecer — Nuevo</string>
     <string name="action_clear">Borrar</string>
     <string name="action_ok">Aceptar</string>
 

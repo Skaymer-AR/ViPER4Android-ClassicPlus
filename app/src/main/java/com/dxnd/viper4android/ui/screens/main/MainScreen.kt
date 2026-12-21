@@ -6,14 +6,19 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Badge
@@ -32,12 +37,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -370,6 +379,7 @@ private fun EffectList(
     viewModel: MainViewModel,
     modifier: Modifier = Modifier,
 ) {
+    var showNewFeatures by rememberSaveable { mutableStateOf(false) }
     val targetAlpha = if (state.masterEnable) 1f else 0.38f
     val alpha by animateFloatAsState(
         targetValue = targetAlpha,
@@ -380,29 +390,71 @@ private fun EffectList(
         modifier = modifier.fillMaxSize().graphicsLayer { this.alpha = alpha },
         contentPadding = PaddingValues(bottom = 12.dp),
     ) {
-        item { MasterLimiterRows(state, viewModel) }
-        item { PlaybackGainSection(state, viewModel) }
-        item { FetCompressorSection(state, viewModel) }
-        item { DdcSection(state, viewModel) }
-        item { SpectrumExtensionSection(state, viewModel) }
-        item { EqualizerSection(state, viewModel) }
-        item { ConvolverSection(state, viewModel) }
-        item { FieldSurroundSection(state, viewModel) }
-        item { DiffSurroundSection(state, viewModel) }
-        item { HeadphoneSurroundSection(state, viewModel) }
-        item { ReverberationSection(state, viewModel) }
-        item { DynamicSystemSection(state, viewModel) }
-        item { TubeSimulatorSection(state, viewModel) }
-        item { ViperBassSection(state, viewModel) }
-        item { ViperClaritySection(state, viewModel) }
-        item { AnalogXSection(state, viewModel) }
-        item { LUFSTargetingSection(state, viewModel) }
-        item { MultibandCompressorSection(state, viewModel) }
-        item { DynamicEqSection(state, viewModel) }
-        item { StereoImagerSection(state, viewModel) }
-        item { PsychoacousticBassSection(state, viewModel) }
-        item { ViperBassMonoSection(state, viewModel) }
-        item { AuditoryProtectionSection(state, viewModel) }
-        item { SpeakerOptSection(state, viewModel) }
+        item(key = "master-limiter") { MasterLimiterRows(state.out, state.masterEnable, viewModel) }
+        item(key = "playback-gain") { PlaybackGainSection(state.playbackGainControl, viewModel) }
+        item(key = "fet-compressor") { FetCompressorSection(state.fetCompressor, viewModel) }
+        item(key = "viper-ddc") { DdcSection(state.ddc, viewModel) }
+        item(key = "spectrum-extension") { SpectrumExtensionSection(state.spectrumExtension, viewModel) }
+        item(key = "fir-equalizer") { EqualizerSection(state.eq, viewModel) }
+        item(key = "convolver") { ConvolverSection(state.convolver, viewModel) }
+        item(key = "field-surround") { FieldSurroundSection(state.fieldSurround, viewModel) }
+        item(key = "differential-surround") { DiffSurroundSection(state.diffSurround, viewModel) }
+        item(key = "headphone-surround") { HeadphoneSurroundSection(state.headphoneSurround, viewModel) }
+        item(key = "reverberation") { ReverberationSection(state.reverb, viewModel) }
+        item(key = "dynamic-system") { DynamicSystemSection(state.dynamicSystem, viewModel) }
+        item(key = "tube-simulator") { TubeSimulatorSection(state.tubeSimulator, viewModel) }
+        item(key = "viper-bass") { ViperBassSection(state.bass, viewModel) }
+        item(key = "viper-clarity") { ViperClaritySection(state.clarity, viewModel) }
+        item(key = "auditory-protection") { AuditoryProtectionSection(state.cure, viewModel) }
+        item(key = "analogx") { AnalogXSection(state.analogX, viewModel) }
+        item(key = "speaker-optimization") { SpeakerOptSection(state.speakerCorrection, viewModel) }
+        item(key = "new-functions-header") {
+            NewFunctionsHeader(
+                expanded = showNewFeatures,
+                onClick = { showNewFeatures = !showNewFeatures },
+            )
+        }
+        if (showNewFeatures) {
+            item(key = "lufs-targeting") { LUFSTargetingSection(state.lufs, viewModel) }
+            item(key = "multiband-compressor") { MultibandCompressorSection(state.multibandCompressor, viewModel) }
+            item(key = "dynamic-eq") { DynamicEqSection(state.dynamicEq, viewModel) }
+            item(key = "stereo-imager") { StereoImagerSection(state.stereoImager, viewModel) }
+            item(key = "psychoacoustic-bass") { PsychoacousticBassSection(state.psychoacousticBass, viewModel) }
+            item(key = "viper-bass-mono") { ViperBassMonoSection(state.bassMono, viewModel) }
+        }
+    }
+}
+
+@Composable
+private fun NewFunctionsHeader(
+    expanded: Boolean,
+    onClick: () -> Unit,
+) {
+    val sectionTitle = stringResource(R.string.section_new_features)
+    val expandDescription =
+        stringResource(
+            if (expanded) R.string.effect_settings_expanded else R.string.effect_settings_collapsed,
+        )
+    androidx.compose.foundation.layout.Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clickable(role = Role.Button, onClick = onClick)
+                .semantics { stateDescription = expandDescription }
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+    ) {
+        Text(
+            text = sectionTitle,
+            modifier = Modifier.weight(1f),
+            color = Color(0xFF8D8D8D),
+            style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+        )
+        Icon(
+            imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+            contentDescription = null,
+            tint = Color(0xFF8D8D8D),
+        )
     }
 }
