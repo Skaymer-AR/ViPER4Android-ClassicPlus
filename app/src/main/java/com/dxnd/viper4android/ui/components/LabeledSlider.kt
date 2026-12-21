@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
@@ -96,6 +97,7 @@ fun LabeledSlider(
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 fun ThinTrackSlider(
     value: Float,
     onValueChange: (Float) -> Unit,
@@ -104,9 +106,6 @@ fun ThinTrackSlider(
     steps: Int = 0,
     enabled: Boolean = true,
 ) {
-    val sliderState = remember(steps, valueRange) { SliderState(value, steps, valueRange) }
-    sliderState.value = value
-
     val interactionSource = remember { MutableInteractionSource() }
     val activeColor = if (enabled) Color(0xFF00D982) else Color(0xFF686868)
     val inactiveColor = if (enabled) Color(0xFF4B4B4B) else Color(0xFF383838)
@@ -127,25 +126,27 @@ fun ThinTrackSlider(
         }
 
     Slider(
-        state = sliderState,
+        value = value,
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
         enabled = enabled,
+        valueRange = valueRange,
+        steps = steps,
         interactionSource = interactionSource,
         colors = sliderColors,
-        thumb = {
+        thumb = { _: SliderState ->
             Box(
                 modifier = Modifier.size(12.dp).background(activeColor, CircleShape),
             )
         },
         track = { state ->
             Canvas(modifier = Modifier.fillMaxWidth().height(2.dp)) {
-                val range = state.trackRange
                 val fraction =
-                    if (range.endInclusive == range.start) {
+                    if (valueRange.endInclusive == valueRange.start) {
                         0f
                     } else {
-                        ((state.value - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
+                        ((state.value - valueRange.start) / (valueRange.endInclusive - valueRange.start))
+                            .coerceIn(0f, 1f)
                     }
                 val activeEnd = size.width * fraction
                 val centerY = size.height / 2f
