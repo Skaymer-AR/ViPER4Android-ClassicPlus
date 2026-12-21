@@ -18,12 +18,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.BlurCircular
 import androidx.compose.material.icons.filled.BlurOn
 import androidx.compose.material.icons.filled.CandlestickChart
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Compress
 import androidx.compose.material.icons.filled.CrisisAlert
 import androidx.compose.material.icons.filled.Delete
@@ -73,10 +73,10 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -149,23 +149,24 @@ fun EffectSection(
                     Spacer(modifier = Modifier.width(12.dp))
                 }
                 Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .combinedClickable(
-                            role = Role.Button,
-                            onClick = {
-                                if (toggleOnly) {
-                                    onEnabledChange(!enabled)
-                                } else {
-                                    showSettings = true
-                                }
-                            },
-                            onLongClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                showHelpDialog = true
-                            },
-                        ),
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .combinedClickable(
+                                role = Role.Button,
+                                onClick = {
+                                    if (toggleOnly) {
+                                        onEnabledChange(!enabled)
+                                    } else {
+                                        showSettings = true
+                                    }
+                                },
+                                onLongClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    showHelpDialog = true
+                                },
+                            ),
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Text(
@@ -194,7 +195,6 @@ fun EffectSection(
                     Spacer(modifier = Modifier.height(48.dp))
                 }
             }
-
         }
     }
 
@@ -202,18 +202,22 @@ fun EffectSection(
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         val maxHeight =
             with(LocalDensity.current) {
-                (LocalWindowInfo.current.containerSize.height.toDp() * 0.82f)
+                (
+                    LocalWindowInfo.current.containerSize.height
+                        .toDp() * 0.82f
+                )
             }
         ModalBottomSheet(
             onDismissRequest = { showSettings = false },
             sheetState = sheetState,
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = maxHeight)
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = maxHeight)
+                        .verticalScroll(rememberScrollState())
+                        .padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
@@ -506,21 +510,23 @@ fun FetCompressorSection(
                     onCommit = { viewModel.applyPref(Effects.fetCompressor.threshold, it.roundToInt().coerceIn(-48, 0)) },
                 ),
         )
-        val ratioLevels = remember {
-            listOf(
-                100 to "1:1",
-                200 to "2:1",
-                400 to "4:1",
-                800 to "8:1",
-                1200 to "12:1",
-                2000 to "20:1",
-                10000 to "∞:1",
-            )
-        }
-        val currentRatioIndex = remember(ratio) {
-            val idx = ratioLevels.indexOfFirst { it.first == ratio }
-            if (idx >= 0) idx else ratioLevels.indices.minByOrNull { kotlin.math.abs(ratioLevels[it].first - ratio) } ?: 2
-        }
+        val ratioLevels =
+            remember {
+                listOf(
+                    100 to "1:1",
+                    200 to "2:1",
+                    400 to "4:1",
+                    800 to "8:1",
+                    1200 to "12:1",
+                    2000 to "20:1",
+                    10000 to "∞:1",
+                )
+            }
+        val currentRatioIndex =
+            remember(ratio) {
+                val idx = ratioLevels.indexOfFirst { it.first == ratio }
+                if (idx >= 0) idx else ratioLevels.indices.minByOrNull { kotlin.math.abs(ratioLevels[it].first - ratio) } ?: 2
+            }
         LabeledSlider(
             label = stringResource(R.string.label_fet_ratio),
             value = currentRatioIndex.toFloat(),
@@ -849,21 +855,23 @@ fun MultibandCompressorSection(
                     onCommit = { onThresholdChange(it.roundToInt().coerceIn(-48, 0)) },
                 ),
         )
-        val ratioLevels = remember {
-            listOf(
-                100 to "1:1",
-                200 to "2:1",
-                400 to "4:1",
-                800 to "8:1",
-                1200 to "12:1",
-                2000 to "20:1",
-                10000 to "∞:1",
-            )
-        }
-        val currentRatioIndex = remember(ratio) {
-            val idx = ratioLevels.indexOfFirst { it.first == ratio }
-            if (idx >= 0) idx else ratioLevels.indices.minByOrNull { kotlin.math.abs(ratioLevels[it].first - ratio) } ?: 2
-        }
+        val ratioLevels =
+            remember {
+                listOf(
+                    100 to "1:1",
+                    200 to "2:1",
+                    400 to "4:1",
+                    800 to "8:1",
+                    1200 to "12:1",
+                    2000 to "20:1",
+                    10000 to "∞:1",
+                )
+            }
+        val currentRatioIndex =
+            remember(ratio) {
+                val idx = ratioLevels.indexOfFirst { it.first == ratio }
+                if (idx >= 0) idx else ratioLevels.indices.minByOrNull { kotlin.math.abs(ratioLevels[it].first - ratio) } ?: 2
+            }
         LabeledSlider(
             label = stringResource(R.string.label_fet_ratio),
             value = currentRatioIndex.toFloat(),
@@ -2102,9 +2110,10 @@ fun TubeSimulatorSection(
             onCheckedChange = { checked ->
                 viewModel.applyPref(Effects.tubeSimulator.mode, if (checked) 1 else 0)
             },
-            subtitle = stringResource(
-                if (mode == 1) R.string.label_tube_wdf_on else R.string.label_tube_wdf_off,
-            ),
+            subtitle =
+                stringResource(
+                    if (mode == 1) R.string.label_tube_wdf_on else R.string.label_tube_wdf_off,
+                ),
         )
         LabeledDropdown(
             label = stringResource(R.string.label_tube_type),

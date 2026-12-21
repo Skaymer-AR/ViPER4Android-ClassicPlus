@@ -46,10 +46,12 @@ android {
         release {
             // Use production keystore when available, otherwise fall back to the
             // debug keystore so the APK is always installable (sideload / CI).
-            signingConfig = if (keystoreFile.isNotEmpty())
-                signingConfigs.getByName("release")
-            else
-                signingConfigs.getByName("debug")
+            signingConfig =
+                if (keystoreFile.isNotEmpty()) {
+                    signingConfigs.getByName("release")
+                } else {
+                    signingConfigs.getByName("debug")
+                }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

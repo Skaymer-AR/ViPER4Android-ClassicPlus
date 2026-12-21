@@ -63,8 +63,9 @@ class UpdateChecker
                     if (newer.isNotEmpty()) {
                         UpdateResult.Available(newer)
                     } else {
-                        val latest = allReleases.firstOrNull()
-                            ?: throw IllegalStateException("No releases found")
+                        val latest =
+                            allReleases.firstOrNull()
+                                ?: throw IllegalStateException("No releases found")
                         UpdateResult.UpToDate(latest)
                     }
                 } catch (e: Exception) {
