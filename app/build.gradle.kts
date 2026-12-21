@@ -18,7 +18,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.dxnd.viper4android"
+        applicationId = "com.skaymer.viper4android.classicplus"
         minSdk = 28
         targetSdk = 37
         versionCode = 20260820

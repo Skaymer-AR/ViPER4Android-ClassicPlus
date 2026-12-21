@@ -1,46 +1,21 @@
-name: Build APK
+name: Build debug APK
 
 on:
   push:
     branches: ["**"]
-    tags: ["v*"]
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
-      - "LICENSE"
   pull_request:
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
-      - "LICENSE"
   workflow_dispatch:
-    inputs:
-      branch:
-        description: "Branch to build"
-        required: false
-        default: ""
-
-concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
 
 permissions:
-  contents: write
-  pull-requests: read
+  contents: read
 
 jobs:
   build:
-    name: Build & Sign APK
+    name: Assemble debug APK
     runs-on: ubuntu-latest
-    env:
-      HAS_KEYSTORE: ${{ secrets.KEYSTORE_BASE64 != '' && secrets.KEYSTORE_PASSWORD != '' && secrets.KEY_ALIAS != '' && secrets.KEY_PASSWORD != '' }}
-
     steps:
-      - name: Checkout
+      - name: Check out source
         uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.branch || github.ref }}
-          fetch-depth: 0  # required by llm-release-action for full commit history
 
       - name: Set up JDK 21
         uses: actions/setup-java@v5
@@ -52,202 +27,12 @@ jobs:
       - name: Grant Gradle execute permission
         run: chmod +x gradlew
 
-      # ── Signing setup ──────────────────────────────────────────────────────
-      # Runs only when all 4 required keystore secrets are present.
-      - name: Decode keystore
-        if: env.HAS_KEYSTORE == 'true'
-        run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > keystore.jks
-
-      - name: Write local.properties (signed)
-        if: env.HAS_KEYSTORE == 'true'
-        run: |
-          cat >> local.properties <<EOF
-          KEYSTORE_FILE=${{ github.workspace }}/keystore.jks
-          KEYSTORE_PASSWORD=${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS=${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD=${{ secrets.KEY_PASSWORD }}
-          EOF
-
-      # ── Build ──────────────────────────────────────────────────────────────
-      - name: Build debug APK
+      - name: Assemble debug APK
         run: ./gradlew assembleDebug --no-daemon --build-cache
 
-      - name: Build release APK
-        if: env.HAS_KEYSTORE == 'true'
-        run: ./gradlew assembleRelease --no-daemon --build-cache
-
-      # ── Resolve version & check if already released ───────────────────────
-      - name: Extract version name
-        id: version
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          VERSION=$(grep 'versionName' app/build.gradle.kts | awk -F'"' '{print $2}')
-          echo "name=$VERSION" >> "$GITHUB_OUTPUT"
-
-          # Release if no tag exists yet for this version (regardless of what files changed)
-          TAG="v${VERSION}"
-          if gh release view "$TAG" --repo "${{ github.repository }}" > /dev/null 2>&1; then
-            echo "needs_release=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "needs_release=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      # ── Rename outputs ────────────────────────────────────────────────────
-      - name: Rename APKs
-        run: |
-          mkdir -p artifacts
-          # Debug
-          cp app/build/outputs/apk/debug/app-debug.apk \
-             artifacts/ViPER4Android-${{ steps.version.outputs.name }}-debug.apk
-          # Release (if built)
-          if [ "${{ env.HAS_KEYSTORE }}" = "true" ]; then
-            RELEASE_APK=$(ls app/build/outputs/apk/release/app-release*.apk 2>/dev/null | head -1)
-            if [ -n "$RELEASE_APK" ]; then
-              cp "$RELEASE_APK" artifacts/ViPER4Android-${{ steps.version.outputs.name }}.apk
-            fi
-          fi
-
-      # ── Upload artifacts (every build) ────────────────────────────────────
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
         with:
-          name: debug-apk
-          path: artifacts/ViPER4Android-${{ steps.version.outputs.name }}-debug.apk
+          name: ViPER4Android-ClassicPlus-debug
+          path: app/build/outputs/apk/debug/*.apk
           retention-days: 7
-
-      - name: Upload release APK
-        if: env.HAS_KEYSTORE == 'true'
-        uses: actions/upload-artifact@v7
-        with:
-          name: release-apk
-          path: artifacts/ViPER4Android-${{ steps.version.outputs.name }}.apk
-          retention-days: 30
-
-      # ── GitHub Release (tag pushes OR versionName bump on branch push) ────
-      - name: Collect changes for changelog
-        id: changes
-        if: |
-          startsWith(github.ref, 'refs/tags/') ||
-          (
-            github.event_name == 'push' &&
-            steps.version.outputs.needs_release == 'true'
-          )
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TAG="${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v{0}', steps.version.outputs.name) }}"
-
-          PREV_TAG=$(gh release list --repo "${{ github.repository }}" \
-            --exclude-drafts --limit 10 --json tagName \
-            | jq -r '.[].tagName' \
-            | grep -v "^${TAG}$" | head -1)
-
-          if [ -n "$PREV_TAG" ]; then
-            LOG=$(git log "${PREV_TAG}..HEAD" \
-              --pretty=format:"- %s (%h) by %an" 2>/dev/null || true)
-          else
-            LOG=$(git log --max-count=30 \
-              --pretty=format:"- %s (%h) by %an" 2>/dev/null || true)
-          fi
-          [ -z "$LOG" ] && LOG="(no commits found)"
-
-          CONTENT_FILE=$(mktemp)
-          echo "## ViPER4Android" > "$CONTENT_FILE"
-          echo "### Commits"     >> "$CONTENT_FILE"
-          echo "$LOG"            >> "$CONTENT_FILE"
-
-          # ── Associated PR description & first comment ─────────────────────
-          PR_NUMBER=$(gh api \
-            "repos/${{ github.repository }}/commits/${{ github.sha }}/pulls" \
-            --jq '.[0].number // ""' 2>/dev/null || true)
-          if [ -n "$PR_NUMBER" ]; then
-            PR_BODY=$(gh api \
-              "repos/${{ github.repository }}/pulls/${PR_NUMBER}" \
-              --jq '.body // ""' 2>/dev/null || true)
-            [ -n "$PR_BODY" ] && {
-              echo ""                     >> "$CONTENT_FILE"
-              echo "### PR Description"   >> "$CONTENT_FILE"
-              echo "${PR_BODY}"           >> "$CONTENT_FILE"
-            }
-
-            FIRST_COMMENT=$(gh api \
-              "repos/${{ github.repository }}/issues/${PR_NUMBER}/comments?per_page=1" \
-              --jq '.[0].body // ""' 2>/dev/null || true)
-            [ -n "$FIRST_COMMENT" ] && {
-              echo ""                       >> "$CONTENT_FILE"
-              echo "### PR First Comment"   >> "$CONTENT_FILE"
-              echo "${FIRST_COMMENT}"       >> "$CONTENT_FILE"
-            }
-          fi
-
-          DELIM="CHANGES_$(openssl rand -hex 8)"
-          {
-            echo "content<<${DELIM}"
-            cat "$CONTENT_FILE"
-            echo "${DELIM}"
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Generate LLM changelog
-        id: llm
-        if: |
-          startsWith(github.ref, 'refs/tags/') ||
-          (
-            github.event_name == 'push' &&
-            steps.version.outputs.needs_release == 'true'
-          )
-        uses: nosovj/llm-release-action@v1
-        with:
-          model: gemini/gemini-3.5-flash-lite
-          current_version: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v{0}', steps.version.outputs.name) }}
-          content_override: ${{ steps.changes.outputs.content }}
-          temperature: 0.3
-          max_tokens: 4000
-          timeout: 180
-          changelog_config: |
-            default:
-              preset: developer
-              emojis: true
-              include_commits: false
-              include_contributors: true
-              link_prs: true
-              link_issues: true
-              generate_summary: true
-              sections: [breaking, security, features, improvements, fixes, performance, infrastructure, docs]
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_KEY }}
-
-      - name: Write release body
-        id: body
-        if: |
-          startsWith(github.ref, 'refs/tags/') ||
-          (
-            github.event_name == 'push' &&
-            steps.version.outputs.needs_release == 'true'
-          )
-        run: |
-          TAG="${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v{0}', steps.version.outputs.name) }}"
-          BODY=$(echo '${{ steps.llm.outputs.changelogs }}' \
-            | jq -r '.default.en // "(no changelog generated)"')
-          # Strip any version heading the LLM may have written and prepend the real one
-          BODY=$(echo "$BODY" | sed '/^#\+.*[0-9]\+\.[0-9]\+\.[0-9]\+/d')
-          printf '## Changelog %s\n\n%s\n' "$TAG" "$BODY" > artifacts/changelog.md
-
-      - name: Create GitHub Release
-        if: |
-          (
-            startsWith(github.ref, 'refs/tags/') ||
-            (
-              github.event_name == 'push' &&
-              steps.version.outputs.needs_release == 'true'
-            )
-          ) && env.HAS_KEYSTORE == 'true'
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v{0}', steps.version.outputs.name) }}
-          name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v{0}', steps.version.outputs.name) }}
-          files: |
-            artifacts/ViPER4Android-${{ steps.version.outputs.name }}.apk
-            artifacts/ViPER4Android-${{ steps.version.outputs.name }}-debug.apk
-          body_path: artifacts/changelog.md

@@ -16,7 +16,7 @@ class MainActivity : ComponentActivity() {
         ViperService.startService(this)
         enableEdgeToEdge()
         setContent {
-            ViperTheme {
+            ViperTheme(darkTheme = true, dynamicColor = false) {
                 ViperNavigation()
             }
         }

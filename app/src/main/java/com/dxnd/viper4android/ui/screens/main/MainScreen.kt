@@ -287,7 +287,7 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
                                 Text(
                                     text = deviceName,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
@@ -295,9 +295,9 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
                 },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        actionIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        titleContentColor = MaterialTheme.colorScheme.onSurface,
+                        actionIconContentColor = MaterialTheme.colorScheme.onSurface,
                     ),
                 actions = {
                     if (debugMode) {
@@ -397,29 +397,41 @@ private fun EffectList(
         contentPadding = PaddingValues(bottom = 88.dp),
     ) {
         item { Spacer(modifier = Modifier.height(8.dp)) }
+        item { EffectGroupHeader(stringResource(R.string.effects_classic_group)) }
         item { MasterLimiterRows(state, viewModel) }
         item { PlaybackGainSection(state, viewModel) }
-        item { LUFSTargetingSection(state, viewModel) }
-        item { MultibandCompressorSection(state, viewModel) }
         item { FetCompressorSection(state, viewModel) }
         item { DdcSection(state, viewModel) }
         item { SpectrumExtensionSection(state, viewModel) }
         item { EqualizerSection(state, viewModel) }
-        item { DynamicEqSection(state, viewModel) }
         item { ConvolverSection(state, viewModel) }
         item { FieldSurroundSection(state, viewModel) }
         item { DiffSurroundSection(state, viewModel) }
-        item { StereoImagerSection(state, viewModel) }
         item { HeadphoneSurroundSection(state, viewModel) }
         item { ReverberationSection(state, viewModel) }
         item { DynamicSystemSection(state, viewModel) }
         item { TubeSimulatorSection(state, viewModel) }
-        item { PsychoacousticBassSection(state, viewModel) }
         item { ViperBassSection(state, viewModel) }
-        item { ViperBassMonoSection(state, viewModel) }
         item { ViperClaritySection(state, viewModel) }
-        item { AuditoryProtectionSection(state, viewModel) }
         item { AnalogXSection(state, viewModel) }
+        item { EffectGroupHeader(stringResource(R.string.effects_advanced_group)) }
+        item { LUFSTargetingSection(state, viewModel) }
+        item { MultibandCompressorSection(state, viewModel) }
+        item { DynamicEqSection(state, viewModel) }
+        item { StereoImagerSection(state, viewModel) }
+        item { PsychoacousticBassSection(state, viewModel) }
+        item { ViperBassMonoSection(state, viewModel) }
+        item { AuditoryProtectionSection(state, viewModel) }
         item { SpeakerOptSection(state, viewModel) }
     }
+}
+
+@Composable
+private fun EffectGroupHeader(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 18.dp, bottom = 4.dp),
+    )
 }
