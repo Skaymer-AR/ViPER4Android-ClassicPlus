@@ -7,6 +7,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,8 +16,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -336,9 +337,10 @@ fun EqEditDialog(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp),
                 ) {
                     TextButton(onClick = { showSaveDialog = true }) {
                         Icon(
@@ -347,7 +349,7 @@ fun EqEditDialog(
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(stringResource(R.string.action_save))
+                        Text(stringResource(R.string.action_save), maxLines = 1, softWrap = false)
                     }
                     TextButton(
                         onClick = { presetId?.let { onPresetDelete(it) } },
@@ -359,7 +361,7 @@ fun EqEditDialog(
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(stringResource(R.string.action_delete))
+                        Text(stringResource(R.string.action_delete), maxLines = 1, softWrap = false)
                     }
                     TextButton(onClick = {
                         for (i in localBands.indices) {
@@ -373,7 +375,7 @@ fun EqEditDialog(
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(stringResource(R.string.action_reset))
+                        Text(stringResource(R.string.action_reset), maxLines = 1, softWrap = false)
                     }
                 }
 
@@ -381,12 +383,12 @@ fun EqEditDialog(
 
                 val bandLabels = ViperDispatcher.eqBandLabelsForCount(bandCount)
 
-                Column(
-                    modifier = Modifier.heightIn(max = 260.dp).verticalScroll(rememberScrollState()),
+                LazyColumn(
+                    modifier = Modifier.heightIn(max = 260.dp),
                 ) {
-                    bandLabels.forEachIndexed { index, label ->
+                    itemsIndexed(bandLabels, key = { index, _ -> "fir-band-$index" }) { index, label ->
                         if (index < localBands.size) {
-                            var showBandEdit by remember { mutableStateOf(false) }
+                            var showBandEdit by remember(index) { mutableStateOf(false) }
 
                             val applyBandChange = { newVal: Float ->
                                 localBands[index] = newVal.coerceIn(DB_MIN, DB_MAX)

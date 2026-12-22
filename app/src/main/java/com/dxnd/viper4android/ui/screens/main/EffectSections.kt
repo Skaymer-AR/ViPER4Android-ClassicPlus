@@ -6,6 +6,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,7 +60,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryScrollableTabRow
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -818,12 +818,15 @@ fun MultibandCompressorSection(
         descriptionRes = R.string.effect_desc_multiband_compressor,
         icon = Icons.Default.Compress,
     ) {
-        PrimaryTabRow(selectedTabIndex = selectedTab) {
+        PrimaryScrollableTabRow(
+            selectedTabIndex = selectedTab,
+            edgePadding = 0.dp,
+        ) {
             tabNames.forEachIndexed { index, title ->
                 Tab(
                     selected = selectedTab == index,
                     onClick = { selectedTab = index },
-                    text = { Text(title) },
+                    text = { Text(title, maxLines = 1, softWrap = false) },
                 )
             }
         }
@@ -1947,14 +1950,15 @@ fun DynamicSystemSection(
             onOptionSelected = { index, _ -> onPresetSelect(dsPresets[index].id) },
         )
 
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
             TextButton(onClick = { showSaveDialog = true }) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.action_save_new))
+                Text(stringResource(R.string.action_save_new), maxLines = 1, softWrap = false)
             }
             TextButton(
                 onClick = { dsPresetId?.let { onPresetDelete(it) } },
@@ -1966,7 +1970,7 @@ fun DynamicSystemSection(
                     modifier = Modifier.size(16.dp),
                 )
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.action_delete_new))
+                Text(stringResource(R.string.action_delete_new), maxLines = 1, softWrap = false)
             }
             TextButton(onClick = onReset) {
                 Icon(
@@ -1975,7 +1979,7 @@ fun DynamicSystemSection(
                     modifier = Modifier.size(16.dp),
                 )
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.action_reset_new))
+                Text(stringResource(R.string.action_reset_new), maxLines = 1, softWrap = false)
             }
         }
 

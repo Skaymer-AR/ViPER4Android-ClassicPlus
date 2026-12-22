@@ -40,6 +40,8 @@ import com.dxnd.viper4android.R
 import java.util.Locale
 import kotlin.math.roundToInt
 
+private const val MAX_NATIVE_SLIDER_STEPS = 100
+
 data class SliderEdit(
     val displayValue: Double,
     val displayRange: ClosedFloatingPointRange<Double>,
@@ -106,6 +108,7 @@ fun ThinTrackSlider(
     steps: Int = 0,
     enabled: Boolean = true,
 ) {
+    val useNativeSteps = steps in 0..MAX_NATIVE_SLIDER_STEPS
     val interactionSource = remember { MutableInteractionSource() }
     val activeColor = if (enabled) Color(0xFF00D982) else Color(0xFF686868)
     val inactiveColor = if (enabled) Color(0xFF4B4B4B) else Color(0xFF383838)
@@ -125,11 +128,25 @@ fun ThinTrackSlider(
 
     Slider(
         value = value,
-        onValueChange = onValueChange,
+        onValueChange = { proposedValue ->
+            if (useNativeSteps) {
+                onValueChange(proposedValue)
+            } else {
+                val intervalCount = steps + 1
+                val intervalSize = (valueRange.endInclusive - valueRange.start) / intervalCount
+                if (intervalSize > 0f) {
+                    val stepIndex = ((proposedValue - valueRange.start) / intervalSize).roundToInt()
+                    val quantizedValue =
+                        (valueRange.start + (stepIndex * intervalSize))
+                            .coerceIn(valueRange.start, valueRange.endInclusive)
+                    if (quantizedValue != value) onValueChange(quantizedValue)
+                }
+            }
+        },
         modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
         enabled = enabled,
         valueRange = valueRange,
-        steps = steps,
+        steps = if (useNativeSteps) steps else 0,
         interactionSource = interactionSource,
         colors = sliderColors,
         thumb = { _: SliderState ->
