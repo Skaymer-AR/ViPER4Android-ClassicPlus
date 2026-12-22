@@ -19,7 +19,7 @@ jobs:
   macrobenchmark:
     name: Profileable app on Android 15 emulator
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -33,11 +33,14 @@ jobs:
 
       - name: Run Macrobenchmark scenarios
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          emulator-boot-timeout: 1200
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
           script: ./gradlew :macrobenchmark:connectedBenchmarkAndroidTest --no-daemon
