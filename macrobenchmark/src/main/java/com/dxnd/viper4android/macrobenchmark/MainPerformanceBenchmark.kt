@@ -91,7 +91,9 @@ class MainPerformanceBenchmark {
         device.pressHome()
         device.executeShellCommand("am force-stop $APP_PACKAGE")
         device.pressHome()
-        startActivityAndWait()
+        device.executeShellCommand(
+            "am start -W -n $APP_PACKAGE/com.dxnd.viper4android.ui.MainActivity",
+        )
         waitForAppVisible()
         val warmProcessId = appProcessId()
         device.pressHome()
