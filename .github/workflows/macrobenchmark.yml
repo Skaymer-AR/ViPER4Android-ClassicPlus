@@ -18,7 +18,7 @@ permissions:
 jobs:
   macrobenchmark:
     name: Profileable app on Android 15 emulator
-    runs-on: macos-15-intel
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - name: Check out source
@@ -31,6 +31,13 @@ jobs:
           java-version: 21
           cache: gradle
 
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -c /dev/kvm
+
       - name: Run Macrobenchmark scenarios
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -42,20 +49,7 @@ jobs:
           emulator-boot-timeout: 1200
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
-          script: |
-            set -euo pipefail
-            mkdir -p macrobenchmark/build/performance-environment
-            adb shell cat /proc/cpuinfo > macrobenchmark/build/performance-environment/cpuinfo.txt
-            CPU_COUNT=$(adb shell cat /proc/cpuinfo | grep -c '^processor')
-            printf 'Guest-visible CPU cores: %s\n' "$CPU_COUNT"
-            printf '%s\n' "$CPU_COUNT" > macrobenchmark/build/performance-environment/cpu-count.txt
-            if [ "$CPU_COUNT" -lt 2 ]; then
-              echo "Benchmark refused: Android guest exposes fewer than two CPU cores."
-              exit 1
-            fi
-            printf 'Emulator CPU count property: '
-            adb shell getprop ro.boot.qemu.cpu_count
-            ./gradlew :macrobenchmark:connectedBenchmarkAndroidTest --no-daemon
+          script: bash macrobenchmark/scripts/run-macrobenchmark.sh
 
       - name: Upload benchmark metrics and Perfetto traces
         if: always()
