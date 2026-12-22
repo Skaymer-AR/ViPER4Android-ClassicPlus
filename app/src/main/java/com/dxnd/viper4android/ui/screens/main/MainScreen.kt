@@ -6,25 +6,27 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SpeakerGroup
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -87,7 +90,6 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
     var showPresetDialog by remember { mutableStateOf(false) }
     var showDriverStatusDialog by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
-    var showSettingsMenu by remember { mutableStateOf(false) }
     var showDebugLog by remember { mutableStateOf(false) }
     var showDeviceDialog by remember { mutableStateOf(false) }
 
@@ -296,11 +298,31 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        text = stringResource(R.string.main_title),
-                        style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
-                    )
+                    Column {
+                        Text(
+                            text = stringResource(R.string.main_title),
+                            style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        val deviceName = state.activeDeviceName
+                        if (deviceName.isNotEmpty()) {
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                Canvas(modifier = Modifier.size(6.dp)) {
+                                    drawCircle(if (state.masterEnable) Color(0xFF00D982) else Color(0xFF686868))
+                                }
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = deviceName,
+                                    style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
+                                    color = Color(0xFF8F8F8F),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
                 },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
@@ -309,66 +331,44 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
                         actionIconContentColor = Color(0xFF8F8F8F),
                     ),
                 actions = {
-                    IconButton(onClick = { showPresetDialog = true }) {
+                    if (debugMode) {
+                        IconButton(onClick = { showDebugLog = true }) {
+                            Icon(
+                                Icons.Default.BugReport,
+                                contentDescription = stringResource(R.string.debug_log_title),
+                            )
+                        }
+                    }
+                    IconButton(onClick = { showDeviceDialog = true }) {
                         Icon(
-                            Icons.Default.Description,
-                            contentDescription = stringResource(R.string.menu_presets),
+                            Icons.Filled.SpeakerGroup,
+                            contentDescription = stringResource(R.string.menu_devices),
                         )
                     }
                     IconButton(onClick = { showDriverStatusDialog = true }) {
                         Icon(
-                            Icons.Default.Memory,
+                            Icons.Default.Info,
                             contentDescription = stringResource(R.string.menu_driver_status),
                         )
                     }
-                    Box {
-                        IconButton(onClick = { showSettingsMenu = true }) {
-                            BadgedBox(
-                                badge = {
-                                    if (updateState.newerReleases.isNotEmpty()) {
-                                        Badge()
-                                    }
-                                },
-                            ) {
-                                Icon(
-                                    Icons.Default.Settings,
-                                    contentDescription = stringResource(R.string.menu_settings),
-                                )
-                            }
-                        }
-                        DropdownMenu(
-                            expanded = showSettingsMenu,
-                            onDismissRequest = { showSettingsMenu = false },
+                    IconButton(onClick = { showPresetDialog = true }) {
+                        Icon(
+                            Icons.Default.LibraryMusic,
+                            contentDescription = stringResource(R.string.menu_presets),
+                        )
+                    }
+                    IconButton(onClick = { showSettingsDialog = true }) {
+                        BadgedBox(
+                            badge = {
+                                if (updateState.newerReleases.isNotEmpty()) {
+                                    Badge()
+                                }
+                            },
                         ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_settings)) },
-                                onClick = {
-                                    showSettingsMenu = false
-                                    showSettingsDialog = true
-                                },
+                            Icon(
+                                Icons.Default.Settings,
+                                contentDescription = stringResource(R.string.menu_settings),
                             )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_devices)) },
-                                onClick = {
-                                    showSettingsMenu = false
-                                    showDeviceDialog = true
-                                },
-                            )
-                            if (debugMode) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.debug_log_title)) },
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Default.BugReport,
-                                            contentDescription = null,
-                                        )
-                                    },
-                                    onClick = {
-                                        showSettingsMenu = false
-                                        showDebugLog = true
-                                    },
-                                )
-                            }
                         }
                     }
                 },
