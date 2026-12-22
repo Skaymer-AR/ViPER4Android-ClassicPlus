@@ -10,8 +10,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
-import androidx.test.uiautomator.UiScrollable
-import androidx.test.uiautomator.UiSelector
 import androidx.test.uiautomator.Until
 import org.junit.Rule
 import org.junit.Test
@@ -129,29 +127,24 @@ class MainPerformanceBenchmark {
         }
 
     private fun openSection(labels: List<String>) {
-        val scrollable =
-            UiScrollable(UiSelector().scrollable(true).instance(0)).apply {
-                setAsVerticalList()
-                setMaxSearchSwipes(24)
+        val width = device.displayWidth
+        val height = device.displayHeight
+        repeat(32) { swipeIndex ->
+            for (label in labels) {
+                val visible = device.findObject(By.text(label))
+                if (visible != null) {
+                    visible.click()
+                    device.waitForIdle()
+                    return
+                }
             }
-        for (label in labels) {
-            val visible = device.findObject(By.text(label))
-            if (visible != null) {
-                visible.click()
-                device.waitForIdle()
-                return
-            }
-        }
 
-        for (label in labels) {
-            if (scrollable.scrollTextIntoView(label)) {
-                val target = device.wait(Until.findObject(By.text(label)), 3_000)
-                checkNotNull(target) { "No se encontró el efecto: $label" }.click()
+            if (swipeIndex < 31) {
+                device.swipe(width / 2, height * 3 / 4, width / 2, height / 3, 30)
                 device.waitForIdle()
-                return
             }
         }
-        error("No se encontró el efecto: ${labels.joinToString(" / ")}")
+        error("No se encontró el efecto visible tras 32 desplazamientos: ${labels.joinToString(" / ")}")
     }
 
     private fun swipeUpAndDown() {
