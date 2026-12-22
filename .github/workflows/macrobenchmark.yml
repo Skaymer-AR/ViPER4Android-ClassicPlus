@@ -1,0 +1,55 @@
+name: Macrobenchmark Android UI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["ui/classicplus-v1"]
+    paths:
+      - "app/**"
+      - "macrobenchmark/**"
+      - "gradle/**"
+      - "settings.gradle.kts"
+      - "build.gradle.kts"
+      - ".github/workflows/macrobenchmark.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  macrobenchmark:
+    name: Profileable app on Android 15 emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Run Macrobenchmark scenarios
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: ./gradlew :macrobenchmark:connectedBenchmarkAndroidTest --no-daemon
+
+      - name: Upload benchmark metrics and Perfetto traces
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: macrobenchmark-${{ github.sha }}
+          path: |
+            macrobenchmark/build/outputs/connected_android_test_additional_output/**
+            macrobenchmark/build/reports/androidTests/connected/**
+            macrobenchmark/build/outputs/androidTest-results/connected/**
+          if-no-files-found: warn
+          retention-days: 14

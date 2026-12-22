@@ -43,6 +43,13 @@ android {
     }
 
     buildTypes {
+        create("benchmark") {
+            initWith(getByName("release"))
+            isDebuggable = false
+            isProfileable = true
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
         release {
             // Use production keystore when available, otherwise fall back to the
             // debug keystore so the APK is always installable (sideload / CI).
@@ -114,4 +121,5 @@ dependencies {
     implementation(libs.coroutines.android)
 
     implementation(libs.okhttp)
+    add("benchmarkImplementation", libs.profileinstaller)
 }
