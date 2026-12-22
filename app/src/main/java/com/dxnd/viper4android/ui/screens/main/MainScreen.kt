@@ -67,7 +67,11 @@ import kotlin.time.Duration.Companion.milliseconds
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.onActivityResumed()
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        viewModel.onActivityStopped()
         viewModel.saveSettingsOnBackground()
     }
 

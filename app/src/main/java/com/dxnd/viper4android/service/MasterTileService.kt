@@ -32,8 +32,11 @@ class MasterTileService : TileService() {
         val next = (qsTile?.state != Tile.STATE_ACTIVE)
         render(next)
         scope.launch {
+            if (!ViperService.toggleMaster(this@MasterTileService, next)) {
+                render(!next)
+                return@launch
+            }
             repository.setBooleanPreference(ViperRepository.PREF_MASTER_ENABLE, next)
-            ViperService.toggleMaster(this@MasterTileService, next)
         }
     }
 

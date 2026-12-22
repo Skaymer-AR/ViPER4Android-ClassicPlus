@@ -38,10 +38,24 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          cores: 4
           emulator-boot-timeout: 1200
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -cores 4
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
-          script: ./gradlew :macrobenchmark:connectedBenchmarkAndroidTest --no-daemon
+          script: |
+            set -euo pipefail
+            mkdir -p macrobenchmark/build/performance-environment
+            adb shell cat /proc/cpuinfo > macrobenchmark/build/performance-environment/cpuinfo.txt
+            CPU_COUNT=$(adb shell cat /proc/cpuinfo | grep -c '^processor')
+            printf 'Guest-visible CPU cores: %s\n' "$CPU_COUNT"
+            printf '%s\n' "$CPU_COUNT" > macrobenchmark/build/performance-environment/cpu-count.txt
+            if [ "$CPU_COUNT" -lt 2 ]; then
+              echo "Benchmark refused: Android guest exposes fewer than two CPU cores."
+              exit 1
+            fi
+            printf 'Emulator CPU count property: '
+            adb shell getprop ro.boot.qemu.cpu_count
+            ./gradlew :macrobenchmark:connectedBenchmarkAndroidTest --no-daemon
 
       - name: Upload benchmark metrics and Perfetto traces
         if: always()
@@ -52,5 +66,6 @@ jobs:
             macrobenchmark/build/outputs/connected_android_test_additional_output/**
             macrobenchmark/build/reports/androidTests/connected/**
             macrobenchmark/build/outputs/androidTest-results/connected/**
+            macrobenchmark/build/performance-environment/**
           if-no-files-found: warn
           retention-days: 14

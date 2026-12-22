@@ -18,10 +18,19 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 private const val APP_PACKAGE = "com.skaymer.viper4android.classicplus"
-private const val AFTER_STARTUP_DELAY_MS = 60_000L
+private const val WARMUP_DELAY_MS = 60_000L
 private const val SCROLL_ITERATIONS = 3
-private const val SETTLED_SCROLL_ITERATIONS = 3
 private const val SWIPES_PER_DIRECTION = 4
+private const val APP_VISIBLE_TIMEOUT_MS = 10_000L
+
+private val expandedSections =
+    listOf(
+        listOf("Master Limiter", "Limitador maestro"),
+        listOf("FET compressor", "Compresor FET"),
+        listOf("FIR Equalizer", "Ecualizador FIR"),
+        listOf("Reverberation", "Reverberación"),
+        listOf("Dynamic System", "Sistema dinámico"),
+    )
 
 @RunWith(AndroidJUnit4::class)
 class MainPerformanceBenchmark {
@@ -45,75 +54,80 @@ class MainPerformanceBenchmark {
     }
 
     @Test
-    fun closedListScrollImmediately() = measureScroll(SETTLED_SCROLL_ITERATIONS, emptyList())
+    fun coldClosedListScroll() = measureColdScroll(emptyList())
 
     @Test
-    fun expandedEffectsScrollImmediately() =
-        measureScroll(
-            SETTLED_SCROLL_ITERATIONS,
-            listOf(
-                listOf("Master Limiter", "Limitador maestro"),
-                listOf("FET compressor", "Compresor FET"),
-                listOf("FIR Equalizer", "Ecualizador FIR"),
-                listOf("Reverberation", "Reverberación"),
-                listOf("Dynamic System", "Sistema dinámico"),
-            ),
-        )
+    fun coldExpandedSectionsScroll() = measureColdScroll(expandedSections)
 
     @Test
-    fun firExpandedScrollImmediately() =
-        measureScroll(
-            SETTLED_SCROLL_ITERATIONS,
-            listOf(listOf("FIR Equalizer", "Ecualizador FIR")),
-        )
+    fun coldFirExpandedScroll() = measureColdScroll(listOf(listOf("FIR Equalizer", "Ecualizador FIR")))
 
     @Test
-    fun closedListScrollAfterSixtySeconds() = measureScroll(SCROLL_ITERATIONS, emptyList(), AFTER_STARTUP_DELAY_MS)
+    fun warmClosedListScrollAfterSixtySeconds() = measureWarmScroll(emptyList())
 
     @Test
-    fun expandedEffectsScrollAfterSixtySeconds() =
-        measureScroll(
-            SCROLL_ITERATIONS,
-            listOf(
-                listOf("Master Limiter", "Limitador maestro"),
-                listOf("FET compressor", "Compresor FET"),
-                listOf("FIR Equalizer", "Ecualizador FIR"),
-                listOf("Reverberation", "Reverberación"),
-                listOf("Dynamic System", "Sistema dinámico"),
-            ),
-            AFTER_STARTUP_DELAY_MS,
-        )
+    fun warmExpandedSectionsScrollAfterSixtySeconds() = measureWarmScroll(expandedSections)
 
-    @Test
-    fun firExpandedScrollAfterSixtySeconds() =
-        measureScroll(
-            SCROLL_ITERATIONS,
-            listOf(listOf("FIR Equalizer", "Ecualizador FIR")),
-            AFTER_STARTUP_DELAY_MS,
-        )
-
-    private fun measureScroll(
-        iterations: Int,
-        expandedSections: List<List<String>>,
-        delayBeforeScrollMs: Long = 0L,
-    ) {
+    private fun measureColdScroll(expanded: List<List<String>>) {
         benchmarkRule.measureRepeated(
             packageName = APP_PACKAGE,
             metrics = listOf(FrameTimingMetric()),
-            iterations = iterations,
+            iterations = SCROLL_ITERATIONS,
             compilationMode = CompilationMode.Full(),
             startupMode = null,
             setupBlock = {
-                pressHome()
+                device.pressHome()
                 device.executeShellCommand("am force-stop $APP_PACKAGE")
                 startActivityAndWait()
+                waitForAppVisible()
+                expanded.forEach(::openSection)
                 device.waitForIdle()
-                expandedSections.forEach(::openSection)
-                if (delayBeforeScrollMs > 0) SystemClock.sleep(delayBeforeScrollMs)
             },
             measureBlock = { swipeUpAndDown() },
         )
     }
+
+    private fun measureWarmScroll(expanded: List<List<String>>) {
+        device.pressHome()
+        device.executeShellCommand("am force-stop $APP_PACKAGE")
+        device.pressHome()
+        startActivityAndWait()
+        waitForAppVisible()
+        val warmProcessId = appProcessId()
+        device.pressHome()
+        SystemClock.sleep(WARMUP_DELAY_MS)
+
+        benchmarkRule.measureRepeated(
+            packageName = APP_PACKAGE,
+            metrics = listOf(FrameTimingMetric()),
+            iterations = SCROLL_ITERATIONS,
+            compilationMode = CompilationMode.Full(),
+            startupMode = null,
+            setupBlock = {
+                device.pressHome()
+                startActivityAndWait()
+                waitForAppVisible()
+                check(appProcessId() == warmProcessId) {
+                    "El proceso se reinició: la medición caliente se convirtió en un arranque frío"
+                }
+                expanded.forEach(::openSection)
+                device.waitForIdle()
+            },
+            measureBlock = { swipeUpAndDown() },
+        )
+    }
+
+    private fun waitForAppVisible() {
+        check(device.wait(Until.hasObject(By.pkg(APP_PACKAGE)), APP_VISIBLE_TIMEOUT_MS)) {
+            "La interfaz de ViPER4Android no quedó visible después del lanzamiento"
+        }
+        device.waitForIdle()
+    }
+
+    private fun appProcessId(): String =
+        device.executeShellCommand("pidof $APP_PACKAGE").trim().substringBefore(' ').also {
+            check(it.isNotBlank()) { "No se encontró el proceso de ViPER4Android" }
+        }
 
     private fun openSection(labels: List<String>) {
         val scrollable = UiScrollable(UiSelector().scrollable(true).instance(0))
