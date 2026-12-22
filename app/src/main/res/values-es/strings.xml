@@ -1,0 +1,370 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ViPER4Android ClassicPlus</string>
+    <string name="main_title">ViPER4Android</string>
+    <string name="effects_classic_group">Efectos clásicos</string>
+    <string name="effects_advanced_group">Efectos avanzados</string>
+    <string name="section_new_features">Funciones nuevas</string>
+    <string name="notification_channel_name">Procesamiento de audio</string>
+    <string name="notification_channel_description">Muestra cuando ViPER4Android está procesando audio</string>
+    <string name="notification_title">ViPER4Android ClassicPlus</string>
+    <string name="notification_text">Procesamiento de audio activo</string>
+    <string name="notification_bulk_op_channel_name">Operaciones masivas</string>
+    <string name="notification_bulk_op_channel_description">Avances para operaciones masivas</string>
+    <string name="qs_tile_master_label">ViPER</string>
+
+    <!-- Master -->
+    <string name="master_enable">Activar el procesamiento de audio</string>
+    <string name="master_disable">Desactivar el procesamiento de audio</string>
+    <string name="menu_driver_status">Estado del controlador</string>
+    <string name="menu_presets">Preajustes</string>
+    <string name="menu_settings">Configuración</string>
+    <string name="menu_devices">Dispositivos</string>
+
+    <!-- Common -->
+    <string name="label_max_gain">Ganancia máxima</string>
+    <string name="label_threshold">Umbral</string>
+    <string name="label_gain">Ganancia</string>
+    <string name="label_attack">Ataque</string>
+    <string name="label_release">Liberación</string>
+    <string name="label_strength">Intensidad</string>
+    <string name="label_frequency">Frecuencia</string>
+    <string name="label_width">Ancho</string>
+    <string name="label_depth">Profundidad — Nuevo</string>
+    <string name="label_delay">Retraso</string>
+    <string name="label_mode">Modo</string>
+    <string name="label_off">Desactivado</string>
+    <string name="label_preset">Preajuste</string>
+    <string name="label_custom">Personalizado</string>
+    <string name="label_none">Ninguno</string>
+    <string name="label_mild">Suave</string>
+    <string name="label_medium">Medio</string>
+    <string name="label_strong">Intenso</string>
+    <string name="effect_switch_accessibility">Activar o desactivar %1$s</string>
+    <string name="effect_settings_expanded">Ajustes desplegados</string>
+    <string name="effect_settings_collapsed">Ajustes contraídos</string>
+
+    <!-- Numeric input dialog -->
+    <string name="dialog_value_range">Rango: %1$s \u2013 %2$s</string>
+    <string name="dialog_value_range_unit">Rango: %1$s \u2013 %2$s %3$s</string>
+
+    <!-- Output / Master limiter -->
+    <string name="section_master_limiter">Limitador maestro</string>
+    <string name="label_output_volume">Ganancia de salida</string>
+    <string name="label_output_pan">Balance estéreo</string>
+    <string name="label_output_limiter">Umbral del limitador</string>
+
+    <!-- AGC -->
+    <string name="section_agc">Control de ganancia de reproducción</string>
+    <string name="label_agc_output_threshold">Umbral de salida</string>
+
+    <!-- LUFS Targeting -->
+    <string name="section_lufs_targeting">Normalización LUFS</string>
+    <string name="label_lufs_target_lufs">Objetivo LUFS</string>
+    <string name="label_lufs_speed">Velocidad</string>
+    <string name="label_lufs_speed_slow">Lento</string>
+    <string name="label_lufs_speed_medium">Medio</string>
+    <string name="label_lufs_speed_fast">Rápido</string>
+
+    <!-- FET Compressor -->
+    <string name="section_fet_compressor">Compresor FET</string>
+    <string name="label_fet_ratio">Relación</string>
+    <string name="label_fet_knee">Curva de transición</string>
+    <string name="label_fet_auto_knee">Curva de transición automática</string>
+    <string name="label_fet_knee_multi">Factor de transición</string>
+    <string name="label_fet_auto_gain">Ganancia automática</string>
+    <string name="label_fet_auto_attack">Ataque automático</string>
+    <string name="label_fet_max_attack">Ataque máximo</string>
+    <string name="label_fet_auto_release">Liberación automática</string>
+    <string name="label_fet_max_release">Liberación máxima</string>
+    <string name="label_fet_crest">Factor de cresta</string>
+    <string name="label_fet_adapt">Adaptación</string>
+    <string name="label_fet_no_clip">Evitar recorte</string>
+
+    <!-- Multiband Compressor -->
+    <string name="section_multiband_compressor">Compresor multibanda</string>
+    <string name="label_band_enabled">Banda activada</string>
+    <string name="label_upper_crossover">Frecuencia de cruce superior</string>
+
+    <!-- DDC -->
+    <string name="section_ddc">ViPER-DDC</string>
+    <string name="label_ddc_device">Corrección de auriculares</string>
+
+    <!-- Spectrum Extension -->
+    <string name="section_spectrum_extension">Extensión del espectro</string>
+    <string name="label_vse_exciter">Excitador — Nuevo</string>
+
+    <!-- Equalizer -->
+    <string name="section_equalizer">Ecualizador FIR</string>
+    <string name="label_eq_bands">Número de bandas</string>
+    <string name="label_eq_n_bands">%d Bandas</string>
+    <string name="label_eq_n_bands_new">%1$d bandas — Nuevo</string>
+    <string name="multiband_tab_sub">Subgraves</string>
+    <string name="multiband_tab_low">Graves</string>
+    <string name="multiband_tab_mid">Medios</string>
+    <string name="multiband_tab_presence">Presencia</string>
+    <string name="multiband_tab_air">Agudos</string>
+
+    <!-- Dynamic EQ -->
+    <string name="section_dynamic_eq">Ecualizador dinámico</string>
+    <string name="label_dynamic_eq_q_factor">Factor Q</string>
+    <string name="label_dynamic_eq_target_gain">Ganancia objetivo</string>
+    <string name="label_dynamic_eq_filter_type">Tipo de filtro</string>
+    <string name="dialog_delete_band">Eliminar banda</string>
+    <string name="dialog_delete_band_confirm">¿Eliminar la banda de %1$s?</string>
+
+    <!-- Convolver -->
+    <string name="section_convolver">Convolucionador</string>
+    <string name="label_convolver_kernel">Archivo de impulso</string>
+    <string name="label_convolver_cross_channel">Mezcla entre canales</string>
+
+    <!-- Field Surround -->
+    <string name="section_field_surround">Sonido envolvente de campo</string>
+    <string name="label_field_surround_widening">Intensidad envolvente</string>
+    <string name="label_field_surround_mid_image">Intensidad de la imagen central</string>
+
+    <!-- Differential Surround -->
+    <string name="section_diff_surround">Sonido envolvente diferencial</string>
+    <string name="label_diff_surround_reverse">Invertir canales — Nuevo</string>
+    <string name="label_diff_surround_wet_dry_mix">Mezcla procesada/original — Nuevo</string>
+    <string name="label_diff_surround_lp_cutoff">Frecuencia de corte paso bajo — Nuevo</string>
+
+    <!-- Stereo Imager -->
+    <string name="section_stereo_imager">Imagen estéreo</string>
+    <string name="label_stereo_imager_low_width">Anchura de graves</string>
+    <string name="label_stereo_imager_mid_width">Anchura de medios</string>
+    <string name="label_stereo_imager_high_width">Anchura de agudos</string>
+    <string name="label_stereo_imager_low_crossover">Cruce entre graves y medios</string>
+    <string name="label_stereo_imager_high_crossover">Cruce entre medios y agudos</string>
+
+    <!-- Headphone Surround -->
+    <string name="section_headphone_surround">Envolvente para auriculares+</string>
+    <string name="label_vhe_quality">Nivel de calidad</string>
+
+    <!-- Reverberation -->
+    <string name="section_reverb">Reverberación</string>
+    <string name="label_reverb_room_size">Tamaño de sala</string>
+    <string name="label_reverb_dampening">Amortiguación</string>
+    <string name="label_reverb_wet">Señal procesada</string>
+    <string name="label_reverb_dry">Señal original</string>
+
+    <!-- Dynamic System -->
+    <string name="section_dynamic_system">Sistema dinámico</string>
+    <string name="label_dynamic_system_strength">Intensidad de graves dinámicos</string>
+    <string name="label_dynamic_system_x_low_freq">Frecuencia X baja — Nuevo</string>
+    <string name="label_dynamic_system_x_high_freq">Frecuencia X alta — Nuevo</string>
+    <string name="label_dynamic_system_y_low_freq">Frecuencia Y baja — Nuevo</string>
+    <string name="label_dynamic_system_y_high_freq">Frecuencia Y alta — Nuevo</string>
+    <string name="label_dynamic_system_side_gain_low">Ganancia lateral baja — Nuevo</string>
+    <string name="label_dynamic_system_side_gain_high">Ganancia lateral alta — Nuevo</string>
+
+    <!-- Tube Simulator -->
+    <string name="section_tube_simulator">Simulador de válvula</string>
+    <string name="label_tube_type">Tipo de tubo — Nuevo</string>
+    <string name="label_tube_drive">Excitación de válvula — Nuevo</string>
+    <string name="label_tube_mix">Mezcla de válvula — Nuevo</string>
+    <string name="label_tube_hpf_cutoff">Frecuencia de corte paso alto — Nuevo</string>
+    <string name="label_tube_wdf_mode">Usar procesamiento WDF — Nuevo</string>
+    <string name="label_tube_wdf_on">Modelo de triodo con filtro digital de ondas</string>
+    <string name="label_tube_wdf_off">Modelo de válvula estático</string>
+
+    <!-- Psychoacoustic Bass -->
+    <string name="section_psycho_bass">Graves psicoacústicos</string>
+    <string name="label_psycho_bass_cutoff">Frecuencia de corte</string>
+    <string name="label_psycho_bass_intensity">Intensidad</string>
+    <string name="label_psycho_bass_harmonic_order">Orden armónico</string>
+    <string name="label_psycho_bass_ori_bass_level">Nivel de graves original</string>
+
+    <!-- ViPER Bass -->
+    <string name="section_viper_bass">ViPER Bass</string>
+    <string name="label_bass_anti_pop">Entrada gradual (Anti-Pop) — Nuevo</string>
+
+    <!-- ViPER Bass Mono -->
+    <string name="section_viper_bass_mono">ViPER Bass Mono</string>
+
+    <!-- ViPER Clarity -->
+    <string name="section_viper_clarity">ViPER Clarity</string>
+
+    <!-- Cure -->
+    <string name="section_cure">Protección auditiva</string>
+    <string name="label_cure_strength">Nivel binaural</string>
+
+    <!-- AnalogX -->
+    <string name="section_analogx">AnalogX</string>
+
+    <!-- Speaker Optimization -->
+    <string name="section_speaker_optimization">Optimización de altavoces</string>
+
+    <!-- Filter Type -->
+    <string name="filter_peak">Pico</string>
+    <string name="filter_low_shelf">Filtro shelving de graves</string>
+    <string name="filter_high_shelf">Filtro shelving de agudos</string>
+
+    <!-- Harmonic Order -->
+    <string name="harmonic_2nd">2.º orden</string>
+    <string name="harmonic_3rd">3.º orden</string>
+    <string name="harmonic_4th">4.º orden</string>
+    <string name="harmonic_5th">5.º orden</string>
+
+    <!-- Bass modes -->
+    <string name="bass_mode_natural">Graves naturales</string>
+    <string name="bass_mode_pure">Pure Bass+</string>
+    <string name="bass_mode_subwoofer">subwoofer</string>
+
+    <!-- Clarity modes -->
+    <string name="clarity_mode_natural">Natural</string>
+    <string name="clarity_mode_ozone">OZone+</string>
+    <string name="clarity_mode_xhifi">XHiFi</string>
+
+    <!-- Presets -->
+    <string name="preset_save_title">Guardar preajuste</string>
+    <string name="preset_rename_title">Cambiar nombre del preajuste</string>
+    <string name="preset_name_hint">Nombre del preajuste</string>
+    <string name="preset_empty">No hay preajustes guardados</string>
+    <string name="preset_save_current">Guardar configuración actual</string>
+    <string name="preset_clear_all">Borrar todos</string>
+    <string name="preset_clear_all_title">Borrar todos los preajustes</string>
+    <string name="preset_clear_all_confirm">¿Eliminar los %1$d preajustes? Esta acción no se puede deshacer.</string>
+    <string name="preset_clear_all_progress">Borrando preajustes</string>
+    <string name="preset_cleared">Preajustes borrados</string>
+    <string name="preset_update_title">Actualizar preajuste</string>
+    <string name="preset_update_confirm">¿Reemplazar el preajuste «%1$s» por la configuración actual? Esta acción no se puede deshacer.</string>
+    <string name="preset_load_title">Cargar preajuste</string>
+    <string name="preset_load_confirm">¿Cargar «%1$s»? Se reemplazará la configuración actual.</string>
+    <string name="preset_delete_title">Eliminar preajuste</string>
+    <string name="preset_delete_confirm">¿Eliminar «%1$s»? Esta acción no se puede deshacer.</string>
+
+    <!-- Driver Status -->
+    <string name="driver_not_found">No se encontró el controlador</string>
+    <string name="driver_not_found_help">Comprueba que hayas instalado el módulo Magisk correcto para esta versión de ViPER4Android.</string>
+    <string name="driver_github">Ir a GitHub</string>
+    <string name="driver_version_code">Código de versión</string>
+    <string name="driver_version_name">Versión</string>
+    <string name="driver_active_no_version">Controlador activo</string>
+    <string name="driver_architecture">Arquitectura</string>
+    <string name="driver_streaming">Transmisión de audio</string>
+    <string name="driver_sampling_rate">Tasa de muestreo</string>
+    <string name="status_active">Activo</string>
+    <string name="status_inactive">Inactivo</string>
+    <string name="status_unknown">Desconocido</string>
+
+    <!-- Settings -->
+    <string name="settings_auto_start">Iniciar automáticamente al arrancar el dispositivo</string>
+    <string name="settings_hal_mode">Modo HAL</string>
+    <string name="settings_hal_mode_aidl">AIDL</string>
+    <string name="settings_hal_mode_hidl">HIDL</string>
+    <string name="settings_global_mode">Modo global</string>
+    <string name="settings_driver_version">Versión del controlador</string>
+    <string name="settings_driver_arch">Arquitectura del controlador</string>
+    <string name="settings_app_version">Versión de la aplicación</string>
+    <string name="settings_files_section">Archivos</string>
+    <string name="settings_import_preset">Importar preajuste</string>
+    <string name="settings_import_kernel">Importar archivo de impulso</string>
+    <string name="settings_import_vdc">Importar VDC</string>
+    <string name="import_success">Se importó correctamente</string>
+    <string name="import_failed">No se pudo importar</string>
+
+    <!-- Update -->
+    <string name="update_checking">Buscando actualizaciones\u2026</string>
+    <string name="update_check_failed">No se pudieron comprobar las actualizaciones: %1$s</string>
+    <string name="update_download_failed">No se pudo descargar el archivo.</string>
+    <string name="update_no_releases">No se encontraron versiones.</string>
+    <string name="update_http_error">El servidor devolvió HTTP %1$s.</string>
+    <string name="update_unknown_error">No se pudo conectar con GitHub.</string>
+    <string name="update_up_to_date_title">La aplicación está actualizada</string>
+    <string name="update_available_title">Actualización disponible</string>
+    <string name="update_new_version">Nueva versión: %1$s</string>
+    <string name="update_latest_version">Versión más reciente: %1$s</string>
+    <string name="update_current_version">Actual: %1$s (%2$s)</string>
+    <string name="update_download_install">Descargar e instalar (%1$s)</string>
+    <string name="build_variant_debug">Depuración</string>
+    <string name="build_variant_release">Versión estable</string>
+    <string name="update_view_on_github">Ver en GitHub</string>
+    <string name="update_downloading">Descargando\u2026 %1$d%%</string>
+    <string name="update_no_apk_asset">Esta versión no incluye un archivo APK</string>
+
+    <!-- Devices -->
+    <string name="device_dialog_title">Dispositivos</string>
+    <string name="device_type_bluetooth">Bluetooth</string>
+    <string name="device_type_wired">Auriculares con cable</string>
+    <string name="device_type_speaker">Altavoz</string>
+    <string name="device_type_android_auto">Android Auto</string>
+    <string name="device_mode_headphone">Auriculares</string>
+    <string name="device_mode_speaker">Altavoz</string>
+    <string name="device_label_type">Tipo</string>
+    <string name="device_label_address">Dirección</string>
+    <string name="device_label_last_conn">Última conexión</string>
+    <string name="device_no_devices">No hay dispositivos guardados</string>
+    <string name="device_rename_title">Cambiar nombre del dispositivo</string>
+    <string name="device_rename_hint">Nombre del dispositivo</string>
+    <string name="device_update_title">Actualizar preajuste del dispositivo</string>
+    <string name="device_update_confirm">¿Reemplazar el preajuste de «%1$s» por la configuración actual? Esta acción no se puede deshacer.</string>
+    <string name="device_load_title">Cargar preajuste del dispositivo</string>
+    <string name="device_load_confirm">¿Cargar el preajuste de «%1$s»? Se reemplazará la configuración actual.</string>
+    <string name="device_delete_title">Eliminar preajuste del dispositivo</string>
+    <string name="device_delete_confirm">¿Eliminar el preajuste guardado de «%1$s»? Esta acción no se puede deshacer.</string>
+
+    <!-- Actions -->
+    <string name="action_save">Guardar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_rename">Cambiar nombre</string>
+    <string name="action_reset">Restablecer</string>
+    <string name="action_load">Cargar</string>
+    <string name="action_update">Actualizar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_save_new">Guardar — Nuevo</string>
+    <string name="action_delete_new">Eliminar — Nuevo</string>
+    <string name="action_reset_new">Restablecer — Nuevo</string>
+    <string name="action_clear">Borrar</string>
+    <string name="action_ok">Aceptar</string>
+
+    <!-- Debug -->
+    <string name="debug_log_title">Registro de depuración</string>
+    <string name="debug_mode_enabled">Modo de depuración activado</string>
+    <string name="debug_search_hint">Filtrar registros\u2026</string>
+    <string name="debug_disable_debug">Desactivar depuración</string>
+    <string name="debug_export_txt">Exportar TXT</string>
+
+    <!-- Debug filters -->
+    <string name="debug_filter_all">Todos</string>
+    <string name="debug_filter_info">Información</string>
+    <string name="debug_filter_debug">Depurar</string>
+    <string name="debug_filter_warn">Advertencias</string>
+    <string name="debug_filter_error">Errores</string>
+    <string name="debug_filter_app">Aplicación</string>
+    <string name="debug_filter_driver">Controlador</string>
+    <string name="debug_app_log_error">Error en el registro de la aplicación: %1$s</string>
+    <string name="debug_driver_log_error">Error en el registro del controlador: %1$s</string>
+    <string name="debug_logcat_root_required">logcat no está disponible (se requieren permisos root)</string>
+    <string name="debug_root_access_denied">Acceso a su denegado</string>
+    <string name="debug_io_error">Error de entrada/salida</string>
+    <string name="delete_file_title">Eliminar archivo</string>
+    <string name="delete_file_message">¿Eliminar «%1$s»?</string>
+
+    <!-- EQ presets -->
+    <string name="eq_preset_acoustic">Acústico</string>
+    <string name="eq_preset_bass_booster">Refuerzo de graves</string>
+    <string name="eq_preset_bass_reducer">Reductor de graves</string>
+    <string name="eq_preset_classical">Clásica</string>
+    <string name="eq_preset_deep">Graves profundos</string>
+    <string name="eq_preset_flat">Plano</string>
+    <string name="eq_preset_rnb">R&amp;B</string>
+    <string name="eq_preset_rock">Rock</string>
+    <string name="eq_preset_small_speakers">Altavoces pequeños</string>
+    <string name="eq_preset_treble_booster">Amplificador de agudos</string>
+    <string name="eq_preset_treble_reducer">Reductor de agudos</string>
+    <string name="eq_preset_vocal_booster">Realce vocal</string>
+
+    <!-- Dynamic System device presets -->
+    <string name="ds_device_extreme_headphone_v2">Auriculares extremos (v2)</string>
+    <string name="ds_device_high_end_headphone_v2">Auriculares de gama alta (v2)</string>
+    <string name="ds_device_common_headphone_v2">Auriculares comunes (v2)</string>
+    <string name="ds_device_low_end_headphone_v2">Auriculares de gama baja (v2)</string>
+    <string name="ds_device_common_earphone_v2">Auricular común (v2)</string>
+    <string name="ds_device_extreme_headphone_v1">Auriculares extremos (v1)</string>
+    <string name="ds_device_high_end_headphone_v1">Auriculares de gama alta (v1)</string>
+    <string name="ds_device_common_headphone_v1">Auriculares comunes (v1)</string>
+    <string name="ds_device_common_earphone_v1">Auricular común (v1)</string>
+
+</resources>

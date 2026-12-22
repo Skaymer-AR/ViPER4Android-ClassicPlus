@@ -1,15 +1,12 @@
 package com.dxnd.viper4android.ui.screens.main
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,14 +16,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.AmpStories
 import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.BlurCircular
 import androidx.compose.material.icons.filled.BlurOn
+import androidx.compose.material.icons.filled.Brightness7
 import androidx.compose.material.icons.filled.CandlestickChart
 import androidx.compose.material.icons.filled.Compress
 import androidx.compose.material.icons.filled.CrisisAlert
@@ -39,24 +40,26 @@ import androidx.compose.material.icons.filled.Hearing
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.SettingsInputComponent
+import androidx.compose.material.icons.filled.SettingsPower
 import androidx.compose.material.icons.filled.SpatialAudio
+import androidx.compose.material.icons.filled.Speaker
 import androidx.compose.material.icons.filled.SpeakerPhone
 import androidx.compose.material.icons.filled.SurroundSound
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VerticalAlignCenter
+import androidx.compose.material.icons.filled.VolumeDown
 import androidx.compose.material.icons.filled.Waves
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryScrollableTabRow
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -68,20 +71,48 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dxnd.viper4android.R
-import com.dxnd.viper4android.effect.EffectState
+import com.dxnd.viper4android.effect.AnalogXState
+import com.dxnd.viper4android.effect.BassMonoState
+import com.dxnd.viper4android.effect.BassState
+import com.dxnd.viper4android.effect.ClarityState
+import com.dxnd.viper4android.effect.ConvolverState
+import com.dxnd.viper4android.effect.CureState
+import com.dxnd.viper4android.effect.DdcState
+import com.dxnd.viper4android.effect.DiffSurroundState
+import com.dxnd.viper4android.effect.DynamicEqState
+import com.dxnd.viper4android.effect.DynamicSystemState
 import com.dxnd.viper4android.effect.Effects
+import com.dxnd.viper4android.effect.EqState
+import com.dxnd.viper4android.effect.FetCompressorState
+import com.dxnd.viper4android.effect.FieldSurroundState
+import com.dxnd.viper4android.effect.HeadphoneSurroundState
+import com.dxnd.viper4android.effect.LufsState
+import com.dxnd.viper4android.effect.MultibandCompressorState
+import com.dxnd.viper4android.effect.OutputState
+import com.dxnd.viper4android.effect.PlaybackGainControlState
+import com.dxnd.viper4android.effect.PsychoacousticBassState
+import com.dxnd.viper4android.effect.ReverbState
+import com.dxnd.viper4android.effect.SpeakerCorrectionState
+import com.dxnd.viper4android.effect.SpectrumExtensionState
+import com.dxnd.viper4android.effect.StereoImagerState
+import com.dxnd.viper4android.effect.TubeSimulatorState
 import com.dxnd.viper4android.ui.components.EqCurveGraph
 import com.dxnd.viper4android.ui.components.EqEditDialog
 import com.dxnd.viper4android.ui.components.LabeledDropdown
@@ -99,7 +130,10 @@ private fun rawToDb(raw: Number): Double = 20.0 * log10(raw.toDouble() / 100.0)
 
 private fun dbToRaw(db: Double): Int = (10.0.pow(db / 20.0) * 100.0).roundToInt()
 
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@OptIn(
+    androidx.compose.foundation.ExperimentalFoundationApi::class,
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+)
 @Composable
 fun EffectSection(
     title: String,
@@ -108,108 +142,130 @@ fun EffectSection(
     descriptionRes: Int,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
+    iconLabel: String? = null,
     hasEnableSwitch: Boolean = true,
     toggleOnly: Boolean = false,
-    initiallyExpanded: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    var expanded by rememberSaveable { mutableStateOf(initiallyExpanded) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
     var showHelpDialog by rememberSaveable { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
+    val switchDescription = stringResource(R.string.effect_switch_accessibility, title)
+    val settingsDescription =
+        stringResource(
+            if (showSettings) R.string.effect_settings_expanded else R.string.effect_settings_collapsed,
+        )
+    val itemAlpha = if (enabled) 1f else 0.4f
 
-    Card(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp),
-        colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            ),
-    ) {
-        Column {
-            Row(
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (icon != null || iconLabel != null) {
+                if (iconLabel != null) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(20.dp)
+                                .background(Color(0xFFBDBDBD).copy(alpha = itemAlpha), RoundedCornerShape(2.dp)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = iconLabel,
+                            color = Color(0xFF111111),
+                            fontSize = 6.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                } else {
+                    Icon(
+                        imageVector = icon!!,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = Color(0xFF8F8F8F).copy(alpha = itemAlpha),
+                    )
+                }
+                Spacer(modifier = Modifier.width(36.dp))
+            }
+            Column(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .combinedClickable(
+                            role = Role.Button,
+                            onClick = {
+                                if (toggleOnly) {
+                                    onEnabledChange(!enabled)
+                                } else {
+                                    showSettings = !showSettings
+                                }
+                            },
+                            onLongClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                showHelpDialog = true
+                            },
+                        ).semantics {
+                            if (!toggleOnly) stateDescription = settingsDescription
+                        },
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Normal,
+                    color = Color(0xFFF2F2F2).copy(alpha = itemAlpha),
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            if (hasEnableSwitch) {
+                Box(
+                    modifier =
+                        Modifier
+                            .size(48.dp)
+                            .semantics { contentDescription = switchDescription }
+                            .toggleable(
+                                value = enabled,
+                                role = Role.Switch,
+                                onValueChange = onEnabledChange,
+                            ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .width(36.dp)
+                                .height(8.dp)
+                                .background(
+                                    color = if (enabled) Color(0xFF006B3B) else Color(0xFF292929),
+                                    shape = CircleShape,
+                                ),
+                    )
+                    Box(
+                        modifier =
+                            Modifier
+                                .align(if (enabled) Alignment.CenterEnd else Alignment.CenterStart)
+                                .padding(horizontal = 6.dp)
+                                .size(20.dp)
+                                .background(
+                                    color = if (enabled) Color(0xFF00D982) else Color(0xFF383838),
+                                    shape = CircleShape,
+                                ),
+                    )
+                }
+            } else if (toggleOnly) {
+                Spacer(modifier = Modifier.height(48.dp))
+            }
+        }
+        if (showSettings && !toggleOnly) {
+            Column(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .then(
-                            if (toggleOnly) {
-                                Modifier.combinedClickable(
-                                    onClick = {},
-                                    onLongClick = {
-                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        showHelpDialog = true
-                                    },
-                                )
-                            } else {
-                                Modifier.combinedClickable(
-                                    onClick = { expanded = !expanded },
-                                    onLongClick = {
-                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        showHelpDialog = true
-                                    },
-                                )
-                            },
-                        ).padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                        .padding(start = 72.dp, end = 16.dp, bottom = 12.dp),
             ) {
-                if (icon != null) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                }
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f),
-                )
-                if (!toggleOnly) {
-                    val arrowRotation by animateFloatAsState(
-                        targetValue = if (expanded) 180f else 0f,
-                        animationSpec = tween(durationMillis = 200),
-                        label = "arrowRotation",
-                    )
-                    Icon(
-                        imageVector = Icons.Default.KeyboardArrowDown,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(20.dp)
-                            .graphicsLayer { rotationZ = arrowRotation },
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                }
-                if (hasEnableSwitch) {
-                    Switch(
-                        checked = enabled,
-                        onCheckedChange = onEnabledChange,
-                    )
-                } else if (toggleOnly) {
-                    Spacer(modifier = Modifier.height(48.dp))
-                }
-            }
-
-            if (!toggleOnly) {
-                AnimatedVisibility(
-                    visible = expanded,
-                    enter = expandVertically(),
-                    exit = shrinkVertically(),
-                ) {
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                    ) {
-                        content()
-                    }
-                }
+                content()
             }
         }
     }
@@ -230,7 +286,7 @@ fun EffectSection(
             },
             confirmButton = {
                 TextButton(onClick = { showHelpDialog = false }) {
-                    Text(text = stringResource(android.R.string.ok))
+                    Text(text = stringResource(R.string.action_ok))
                 }
             },
         )
@@ -239,24 +295,23 @@ fun EffectSection(
 
 @Composable
 fun MasterLimiterRows(
-    state: EffectState,
+    output: OutputState,
+    masterEnabled: Boolean,
     viewModel: MainViewModel,
 ) {
-    val outputVolume = state.out.volume
-    val channelPan = state.out.channelPan
-    val limiter = state.out.limiter
+    val outputVolume = output.volume
+    val channelPan = output.channelPan
+    val limiter = output.limiter
     val gainDb = if (outputVolume > 0) rawToDb(outputVolume) else -99.9
     val limDb = if (limiter > 0) rawToDb(limiter) else -99.9
     val left = 50 - channelPan / 2
     val right = 50 + channelPan / 2
     EffectSection(
         title = stringResource(R.string.section_master_limiter),
-        enabled = true,
-        onEnabledChange = {},
+        enabled = masterEnabled,
+        onEnabledChange = viewModel::setMasterEnabled,
         descriptionRes = R.string.effect_desc_master_limiter,
-        icon = Icons.Default.Tune,
-        hasEnableSwitch = false,
-        initiallyExpanded = true,
+        icon = Icons.Default.PowerSettingsNew,
     ) {
         LabeledSlider(
             label = stringResource(R.string.label_output_volume),
@@ -307,10 +362,10 @@ fun MasterLimiterRows(
 
 @Composable
 fun PlaybackGainSection(
-    state: EffectState,
+    state: PlaybackGainControlState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.playbackGainControl
+    val vals = state
     val enabled = vals.enable
     val strength = vals.strength
     val maxGain = vals.maxGain
@@ -321,7 +376,7 @@ fun PlaybackGainSection(
         enabled = enabled,
         onEnabledChange = viewModel::setPlaybackGainControlEnabled,
         descriptionRes = R.string.effect_desc_playback_gain_control,
-        icon = Icons.AutoMirrored.Filled.TrendingUp,
+        icon = Icons.Default.VolumeDown,
     ) {
         LabeledSlider(
             label = stringResource(R.string.label_strength),
@@ -374,10 +429,10 @@ fun PlaybackGainSection(
 
 @Composable
 fun LUFSTargetingSection(
-    state: EffectState,
+    state: LufsState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.lufs
+    val vals = state
     val enabled = vals.enable
     val target = vals.target
     val maxGain = vals.maxGain
@@ -440,10 +495,10 @@ fun LUFSTargetingSection(
 
 @Composable
 fun FetCompressorSection(
-    state: EffectState,
+    state: FetCompressorState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.fetCompressor
+    val vals = state
     val enabled = vals.enable
     val threshold = vals.threshold
     val ratio = vals.ratio
@@ -467,7 +522,7 @@ fun FetCompressorSection(
         enabled = enabled,
         onEnabledChange = viewModel::setFetCompressorEnabled,
         descriptionRes = R.string.effect_desc_fet_compressor,
-        icon = Icons.Default.VerticalAlignCenter,
+        icon = Icons.Default.Memory,
     ) {
         LabeledSlider(
             label = stringResource(R.string.label_threshold),
@@ -484,21 +539,23 @@ fun FetCompressorSection(
                     onCommit = { viewModel.applyPref(Effects.fetCompressor.threshold, it.roundToInt().coerceIn(-48, 0)) },
                 ),
         )
-        val ratioLevels = remember {
-            listOf(
-                100 to "1:1",
-                200 to "2:1",
-                400 to "4:1",
-                800 to "8:1",
-                1200 to "12:1",
-                2000 to "20:1",
-                10000 to "∞:1",
-            )
-        }
-        val currentRatioIndex = remember(ratio) {
-            val idx = ratioLevels.indexOfFirst { it.first == ratio }
-            if (idx >= 0) idx else ratioLevels.indices.minByOrNull { kotlin.math.abs(ratioLevels[it].first - ratio) } ?: 2
-        }
+        val ratioLevels =
+            remember {
+                listOf(
+                    100 to "1:1",
+                    200 to "2:1",
+                    400 to "4:1",
+                    800 to "8:1",
+                    1200 to "12:1",
+                    2000 to "20:1",
+                    10000 to "∞:1",
+                )
+            }
+        val currentRatioIndex =
+            remember(ratio) {
+                val idx = ratioLevels.indexOfFirst { it.first == ratio }
+                if (idx >= 0) idx else ratioLevels.indices.minByOrNull { kotlin.math.abs(ratioLevels[it].first - ratio) } ?: 2
+            }
         LabeledSlider(
             label = stringResource(R.string.label_fet_ratio),
             value = currentRatioIndex.toFloat(),
@@ -679,10 +736,10 @@ fun FetCompressorSection(
 
 @Composable
 fun MultibandCompressorSection(
-    state: EffectState,
+    state: MultibandCompressorState,
     viewModel: MainViewModel,
 ) {
-    val multibandCompressorVals = state.multibandCompressor
+    val multibandCompressorVals = state
     val enabled = multibandCompressorVals.enable
 
     val crossoverDefaults = listOf(120, 500, 4000, 8000)
@@ -707,7 +764,14 @@ fun MultibandCompressorSection(
     val noClips = multibandCompressorVals.noClips
 
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabNames = listOf("Sub", "Low", "Mid", "Pres", "Air")
+    val tabNames =
+        listOf(
+            stringResource(R.string.multiband_tab_sub),
+            stringResource(R.string.multiband_tab_low),
+            stringResource(R.string.multiband_tab_mid),
+            stringResource(R.string.multiband_tab_presence),
+            stringResource(R.string.multiband_tab_air),
+        )
     val b = selectedTab
 
     val threshold = thresholds.getOrElse(b) { -18 }
@@ -754,12 +818,15 @@ fun MultibandCompressorSection(
         descriptionRes = R.string.effect_desc_multiband_compressor,
         icon = Icons.Default.Compress,
     ) {
-        PrimaryTabRow(selectedTabIndex = selectedTab) {
+        PrimaryScrollableTabRow(
+            selectedTabIndex = selectedTab,
+            edgePadding = 0.dp,
+        ) {
             tabNames.forEachIndexed { index, title ->
                 Tab(
                     selected = selectedTab == index,
                     onClick = { selectedTab = index },
-                    text = { Text(title) },
+                    text = { Text(title, maxLines = 1, softWrap = false) },
                 )
             }
         }
@@ -827,21 +894,23 @@ fun MultibandCompressorSection(
                     onCommit = { onThresholdChange(it.roundToInt().coerceIn(-48, 0)) },
                 ),
         )
-        val ratioLevels = remember {
-            listOf(
-                100 to "1:1",
-                200 to "2:1",
-                400 to "4:1",
-                800 to "8:1",
-                1200 to "12:1",
-                2000 to "20:1",
-                10000 to "∞:1",
-            )
-        }
-        val currentRatioIndex = remember(ratio) {
-            val idx = ratioLevels.indexOfFirst { it.first == ratio }
-            if (idx >= 0) idx else ratioLevels.indices.minByOrNull { kotlin.math.abs(ratioLevels[it].first - ratio) } ?: 2
-        }
+        val ratioLevels =
+            remember {
+                listOf(
+                    100 to "1:1",
+                    200 to "2:1",
+                    400 to "4:1",
+                    800 to "8:1",
+                    1200 to "12:1",
+                    2000 to "20:1",
+                    10000 to "∞:1",
+                )
+            }
+        val currentRatioIndex =
+            remember(ratio) {
+                val idx = ratioLevels.indexOfFirst { it.first == ratio }
+                if (idx >= 0) idx else ratioLevels.indices.minByOrNull { kotlin.math.abs(ratioLevels[it].first - ratio) } ?: 2
+            }
         LabeledSlider(
             label = stringResource(R.string.label_fet_ratio),
             value = currentRatioIndex.toFloat(),
@@ -1022,10 +1091,10 @@ fun MultibandCompressorSection(
 
 @Composable
 fun DdcSection(
-    state: EffectState,
+    state: DdcState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.ddc
+    val vals = state
     val enabled = vals.enable
     val device = vals.device
 
@@ -1038,7 +1107,7 @@ fun DdcSection(
         enabled = enabled,
         onEnabledChange = viewModel::setDdcEnabled,
         descriptionRes = R.string.effect_desc_ddc,
-        icon = Icons.Default.SettingsInputComponent,
+        iconLabel = "DDC",
     ) {
         LabeledDropdown(
             label = stringResource(R.string.label_ddc_device),
@@ -1055,10 +1124,10 @@ fun DdcSection(
 
 @Composable
 fun SpectrumExtensionSection(
-    state: EffectState,
+    state: SpectrumExtensionState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.spectrumExtension
+    val vals = state
     val enabled = vals.enable
     val strength = vals.strength
     val exciter = vals.exciter
@@ -1106,10 +1175,10 @@ fun SpectrumExtensionSection(
 
 @Composable
 fun EqualizerSection(
-    state: EffectState,
+    state: EqState,
     viewModel: MainViewModel,
 ) {
-    val eqVals = state.eq
+    val eqVals = state
     val enabled = eqVals.enable
     val bandCount = eqVals.bandCount
     val presetId = eqVals.presetId
@@ -1138,7 +1207,13 @@ fun EqualizerSection(
         var showEqDialog by remember { mutableStateOf(false) }
 
         val bandCounts = listOf(10, 15, 25, 31)
-        val bandCountOptions = bandCounts.map { stringResource(R.string.label_eq_n_bands, it) }
+        val bandCountOptions =
+            bandCounts.map { count ->
+                stringResource(
+                    if (count == 10) R.string.label_eq_n_bands else R.string.label_eq_n_bands_new,
+                    count,
+                )
+            }
         val bandCountIndex =
             when (bandCount) {
                 15 -> 1
@@ -1180,10 +1255,10 @@ fun EqualizerSection(
 
 @Composable
 fun DynamicEqSection(
-    state: EffectState,
+    state: DynamicEqState,
     viewModel: MainViewModel,
 ) {
-    val dynVals = state.dynamicEq
+    val dynVals = state
     val enabled = dynVals.enable
     val bandCount = dynVals.bandCount
 
@@ -1209,7 +1284,14 @@ fun DynamicEqSection(
         AlertDialog(
             onDismissRequest = { deleteBandIndex = -1 },
             title = { Text(stringResource(R.string.dialog_delete_band)) },
-            text = { Text("Remove ${formatFreq(freqs.getOrElse(deleteBandIndex) { 1000 })} band?") },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.dialog_delete_band_confirm,
+                        formatFreq(freqs.getOrElse(deleteBandIndex) { 1000 }),
+                    ),
+                )
+            },
             confirmButton = {
                 TextButton(onClick = {
                     val i = deleteBandIndex
@@ -1409,10 +1491,10 @@ fun DynamicEqSection(
 
 @Composable
 fun ConvolverSection(
-    state: EffectState,
+    state: ConvolverState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.convolver
+    val vals = state
     val enabled = vals.enable
     val kernel = vals.kernelFile
     val crossChannel = vals.crossChannel
@@ -1456,10 +1538,10 @@ fun ConvolverSection(
 
 @Composable
 fun FieldSurroundSection(
-    state: EffectState,
+    state: FieldSurroundState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.fieldSurround
+    val vals = state
     val enabled = vals.enable
     val widening = vals.widening
     val midImage = vals.midImage
@@ -1520,10 +1602,10 @@ fun FieldSurroundSection(
 
 @Composable
 fun DiffSurroundSection(
-    state: EffectState,
+    state: DiffSurroundState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.diffSurround
+    val vals = state
     val enabled = vals.enable
     val delay = vals.delay
     val reverse = vals.reverse
@@ -1535,7 +1617,7 @@ fun DiffSurroundSection(
         enabled = enabled,
         onEnabledChange = viewModel::setDiffSurroundEnabled,
         descriptionRes = R.string.effect_desc_diff_surround,
-        icon = Icons.Default.SpatialAudio,
+        icon = Icons.Default.Brightness7,
     ) {
         LabeledSlider(
             label = stringResource(R.string.label_delay),
@@ -1594,10 +1676,10 @@ fun DiffSurroundSection(
 
 @Composable
 fun StereoImagerSection(
-    state: EffectState,
+    state: StereoImagerState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.stereoImager
+    val vals = state
     val enabled = vals.enable
     val lowWidth = vals.lowWidth
     val midWidth = vals.midWidth
@@ -1694,10 +1776,10 @@ fun StereoImagerSection(
 
 @Composable
 fun HeadphoneSurroundSection(
-    state: EffectState,
+    state: HeadphoneSurroundState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.headphoneSurround
+    val vals = state
     val enabled = vals.enable
     val quality = vals.quality
 
@@ -1727,10 +1809,10 @@ fun HeadphoneSurroundSection(
 
 @Composable
 fun ReverberationSection(
-    state: EffectState,
+    state: ReverbState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.reverb
+    val vals = state
     val enabled = vals.enable
     val roomSize = vals.roomSize
     val width = vals.width
@@ -1743,7 +1825,7 @@ fun ReverberationSection(
         enabled = enabled,
         onEnabledChange = viewModel::setReverbEnabled,
         descriptionRes = R.string.effect_desc_reverb,
-        icon = Icons.Default.BlurOn,
+        icon = Icons.Default.Radio,
     ) {
         LabeledSlider(
             label = stringResource(R.string.label_reverb_room_size),
@@ -1822,10 +1904,10 @@ fun ReverberationSection(
 
 @Composable
 fun DynamicSystemSection(
-    state: EffectState,
+    state: DynamicSystemState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.dynamicSystem
+    val vals = state
     val enabled = vals.enable
     val strength = vals.strength
     val dsPresetId = vals.presetId
@@ -1856,7 +1938,7 @@ fun DynamicSystemSection(
         enabled = enabled,
         onEnabledChange = viewModel::setDynamicSystemEnabled,
         descriptionRes = R.string.effect_desc_dynamic_system,
-        icon = Icons.Default.CandlestickChart,
+        icon = Icons.Default.SettingsPower,
     ) {
         val presetName =
             dsPresets.find { it.id == dsPresetId }?.let { resolvePresetName(it) }
@@ -1868,14 +1950,15 @@ fun DynamicSystemSection(
             onOptionSelected = { index, _ -> onPresetSelect(dsPresets[index].id) },
         )
 
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
             TextButton(onClick = { showSaveDialog = true }) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.action_save))
+                Text(stringResource(R.string.action_save_new), maxLines = 1, softWrap = false)
             }
             TextButton(
                 onClick = { dsPresetId?.let { onPresetDelete(it) } },
@@ -1887,7 +1970,7 @@ fun DynamicSystemSection(
                     modifier = Modifier.size(16.dp),
                 )
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.action_delete))
+                Text(stringResource(R.string.action_delete_new), maxLines = 1, softWrap = false)
             }
             TextButton(onClick = onReset) {
                 Icon(
@@ -1896,7 +1979,7 @@ fun DynamicSystemSection(
                     modifier = Modifier.size(16.dp),
                 )
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.action_reset))
+                Text(stringResource(R.string.action_reset_new), maxLines = 1, softWrap = false)
             }
         }
 
@@ -2040,12 +2123,12 @@ fun DynamicSystemSection(
                         }
                     },
                 ) {
-                    Text(stringResource(android.R.string.ok))
+                    Text(stringResource(R.string.action_ok))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showSaveDialog = false }) {
-                    Text(stringResource(android.R.string.cancel))
+                    Text(stringResource(R.string.action_cancel))
                 }
             },
         )
@@ -2054,10 +2137,10 @@ fun DynamicSystemSection(
 
 @Composable
 fun TubeSimulatorSection(
-    state: EffectState,
+    state: TubeSimulatorState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.tubeSimulator
+    val vals = state
     val enabled = vals.enable
     val model = vals.model
     val drive = vals.drive
@@ -2072,7 +2155,7 @@ fun TubeSimulatorSection(
         enabled = enabled,
         onEnabledChange = viewModel::setTubeSimulatorEnabled,
         descriptionRes = R.string.effect_desc_tube_simulator,
-        icon = Icons.Default.MusicNote,
+        icon = Icons.Default.AmpStories,
     ) {
         LabeledSwitch(
             label = stringResource(R.string.label_tube_wdf_mode),
@@ -2080,9 +2163,10 @@ fun TubeSimulatorSection(
             onCheckedChange = { checked ->
                 viewModel.applyPref(Effects.tubeSimulator.mode, if (checked) 1 else 0)
             },
-            subtitle = stringResource(
-                if (mode == 1) R.string.label_tube_wdf_on else R.string.label_tube_wdf_off,
-            ),
+            subtitle =
+                stringResource(
+                    if (mode == 1) R.string.label_tube_wdf_on else R.string.label_tube_wdf_off,
+                ),
         )
         LabeledDropdown(
             label = stringResource(R.string.label_tube_type),
@@ -2140,10 +2224,10 @@ fun TubeSimulatorSection(
 
 @Composable
 fun PsychoacousticBassSection(
-    state: EffectState,
+    state: PsychoacousticBassState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.psychoacousticBass
+    val vals = state
     val enabled = vals.enable
     val cutoff = vals.cutoff
     val intensity = vals.intensity
@@ -2225,10 +2309,10 @@ fun PsychoacousticBassSection(
 
 @Composable
 fun ViperBassSection(
-    state: EffectState,
+    state: BassState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.bass
+    val vals = state
     val enabled = vals.enable
     val mode = vals.mode
     val frequency = vals.frequency
@@ -2247,7 +2331,7 @@ fun ViperBassSection(
         enabled = enabled,
         onEnabledChange = viewModel::setBassEnabled,
         descriptionRes = R.string.effect_desc_viper_bass,
-        icon = Icons.Default.GraphicEq,
+        icon = Icons.Default.Speaker,
     ) {
         LabeledDropdown(
             label = stringResource(R.string.label_mode),
@@ -2298,10 +2382,10 @@ fun ViperBassSection(
 
 @Composable
 fun ViperBassMonoSection(
-    state: EffectState,
+    state: BassMonoState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.bassMono
+    val vals = state
     val enabled = vals.enable
     val mode = vals.mode
     val frequency = vals.frequency
@@ -2371,10 +2455,10 @@ fun ViperBassMonoSection(
 
 @Composable
 fun ViperClaritySection(
-    state: EffectState,
+    state: ClarityState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.clarity
+    val vals = state
     val enabled = vals.enable
     val mode = vals.mode
     val gain = vals.gain
@@ -2419,10 +2503,10 @@ fun ViperClaritySection(
 
 @Composable
 fun AuditoryProtectionSection(
-    state: EffectState,
+    state: CureState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.cure
+    val vals = state
     val enabled = vals.enable
     val crossfeedPreset = vals.crossfeedPreset
 
@@ -2453,10 +2537,10 @@ fun AuditoryProtectionSection(
 
 @Composable
 fun AnalogXSection(
-    state: EffectState,
+    state: AnalogXState,
     viewModel: MainViewModel,
 ) {
-    val vals = state.analogX
+    val vals = state
     val enabled = vals.enable
     val mode = vals.mode
 
@@ -2472,7 +2556,7 @@ fun AnalogXSection(
         enabled = enabled,
         onEnabledChange = viewModel::setAnalogXEnabled,
         descriptionRes = R.string.effect_desc_analogx,
-        icon = Icons.Default.Memory,
+        icon = Icons.Default.Tune,
     ) {
         LabeledDropdown(
             label = stringResource(R.string.label_mode),
@@ -2485,12 +2569,12 @@ fun AnalogXSection(
 
 @Composable
 fun SpeakerOptSection(
-    state: EffectState,
+    state: SpeakerCorrectionState,
     viewModel: MainViewModel,
 ) {
     EffectSection(
         title = stringResource(R.string.section_speaker_optimization),
-        enabled = state.speakerCorrection.enable,
+        enabled = state.enable,
         onEnabledChange = viewModel::setSpeakerCorrectionEnabled,
         descriptionRes = R.string.effect_desc_speaker_correction,
         icon = Icons.Default.SpeakerPhone,

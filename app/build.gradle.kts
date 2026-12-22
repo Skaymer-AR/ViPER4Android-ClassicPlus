@@ -18,7 +18,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.dxnd.viper4android"
+        applicationId = "com.skaymer.viper4android.classicplus"
         minSdk = 28
         targetSdk = 37
         versionCode = 20260820
@@ -43,13 +43,22 @@ android {
     }
 
     buildTypes {
+        create("benchmark") {
+            initWith(getByName("release"))
+            isDebuggable = false
+            isProfileable = true
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
         release {
             // Use production keystore when available, otherwise fall back to the
             // debug keystore so the APK is always installable (sideload / CI).
-            signingConfig = if (keystoreFile.isNotEmpty())
-                signingConfigs.getByName("release")
-            else
-                signingConfigs.getByName("debug")
+            signingConfig =
+                if (keystoreFile.isNotEmpty()) {
+                    signingConfigs.getByName("release")
+                } else {
+                    signingConfigs.getByName("debug")
+                }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -112,4 +121,5 @@ dependencies {
     implementation(libs.coroutines.android)
 
     implementation(libs.okhttp)
+    add("benchmarkImplementation", libs.profileinstaller)
 }

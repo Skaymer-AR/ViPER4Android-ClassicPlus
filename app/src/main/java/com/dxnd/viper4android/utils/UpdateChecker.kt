@@ -48,8 +48,8 @@ class UpdateChecker
     ) {
         companion object {
             private const val TAG = "UpdateChecker"
-            private const val OWNER = "dungxnd"
-            private const val REPO = "ViPER4Android"
+            private const val OWNER = "Skaymer-AR"
+            private const val REPO = "ViPER4Android-ClassicPlus"
             private const val RELEASES_URL =
                 "https://api.github.com/repos/$OWNER/$REPO/releases?per_page=20"
         }
@@ -63,8 +63,9 @@ class UpdateChecker
                     if (newer.isNotEmpty()) {
                         UpdateResult.Available(newer)
                     } else {
-                        val latest = allReleases.firstOrNull()
-                            ?: throw IllegalStateException("No releases found")
+                        val latest =
+                            allReleases.firstOrNull()
+                                ?: throw IllegalStateException("No releases found")
                         UpdateResult.UpToDate(latest)
                     }
                 } catch (e: Exception) {

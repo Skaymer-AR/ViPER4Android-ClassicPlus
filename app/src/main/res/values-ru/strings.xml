@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ViPER4Android</string>
+    <string name="app_name">ViPER4Android ClassicPlus</string>
     <string name="notification_channel_name">Обработка аудио</string>
     <string name="notification_channel_description">Показывать когда ViPER4Android обрабатывает аудио</string>
-    <string name="notification_title">ViPER4Android</string>
+    <string name="notification_title">ViPER4Android ClassicPlus</string>
+    <string name="effects_classic_group">Основные эффекты</string>
+    <string name="effects_advanced_group">Дополнительные эффекты</string>
     <string name="notification_text">Обработка аудио активна</string>
     <string name="notification_bulk_op_channel_name">Групповые операции</string>
     <string name="notification_bulk_op_channel_description">Прогресс выполнения групповых операций</string>
@@ -25,7 +27,7 @@
     <string name="label_strength">Сила</string>
     <string name="label_frequency">Частота</string>
     <string name="label_width">Ширина</string>
-    <string name="label_depth">Глубина</string>
+    <string name="label_depth">Глубина — Новое</string>
     <string name="label_delay">Задержка</string>
     <string name="label_mode">Режим</string>
     <string name="label_off">Выключено</string>
@@ -84,7 +86,7 @@
 
     <!-- Spectrum Extension -->
     <string name="section_spectrum_extension">Расширение спектра</string>
-    <string name="label_vse_exciter">Эксайтер</string>
+    <string name="label_vse_exciter">Эксайтер — Новое</string>
 
     <!-- Equalizer -->
     <string name="section_equalizer">FIR Эквалайзер</string>
@@ -110,9 +112,9 @@
 
     <!-- Differential Surround -->
     <string name="section_diff_surround">Дифференциальное окружение</string>
-    <string name="label_diff_surround_reverse">Инверсия фазы</string>
-    <string name="label_diff_surround_wet_dry_mix">Баланс эффекта (Mix)</string>
-    <string name="label_diff_surround_lp_cutoff">Частота среза ФНЧ</string>
+    <string name="label_diff_surround_reverse">Инверсия фазы — Новое</string>
+    <string name="label_diff_surround_wet_dry_mix">Баланс эффекта (Mix) — Новое</string>
+    <string name="label_diff_surround_lp_cutoff">Частота среза ФНЧ — Новое</string>
 
     <!-- Stereo Imager -->
     <string name="section_stereo_imager">Стерео-расширитель</string>
@@ -136,20 +138,20 @@
     <!-- Dynamic System -->
     <string name="section_dynamic_system">Динамическая система</string>
     <string name="label_dynamic_system_strength">Интенсивность динамического усиления басов</string>
-    <string name="label_dynamic_system_x_low_freq">X Низкая частота</string>
-    <string name="label_dynamic_system_x_high_freq">X Высокая частота</string>
-    <string name="label_dynamic_system_y_low_freq">Y Низкая частота</string>
-    <string name="label_dynamic_system_y_high_freq">Y Высокая частота</string>
-    <string name="label_dynamic_system_side_gain_low">Усиление боковых каналов для низких частот</string>
-    <string name="label_dynamic_system_side_gain_high">Усиление боковых каналов для высоких частот</string>
+    <string name="label_dynamic_system_x_low_freq">X Низкая частота — Новое</string>
+    <string name="label_dynamic_system_x_high_freq">X Высокая частота — Новое</string>
+    <string name="label_dynamic_system_y_low_freq">Y Низкая частота — Новое</string>
+    <string name="label_dynamic_system_y_high_freq">Y Высокая частота — Новое</string>
+    <string name="label_dynamic_system_side_gain_low">Усиление боковых каналов для низких частот — Новое</string>
+    <string name="label_dynamic_system_side_gain_high">Усиление боковых каналов для высоких частот — Новое</string>
 
     <!-- Tube Simulator -->
     <string name="section_tube_simulator">Симулятор лампы</string>
-    <string name="label_tube_type">Тип лампы</string>
-    <string name="label_tube_drive">Усиление</string>
-    <string name="label_tube_mix">Смешение</string>
-    <string name="label_tube_hpf_cutoff">Частота ФВЧ</string>
-    <string name="label_tube_wdf_mode">Использовать модель WDF</string>
+    <string name="label_tube_type">Тип лампы — Новое</string>
+    <string name="label_tube_drive">Усиление — Новое</string>
+    <string name="label_tube_mix">Смешение — Новое</string>
+    <string name="label_tube_hpf_cutoff">Частота ФВЧ — Новое</string>
+    <string name="label_tube_wdf_mode">Использовать модель WDF — Новое</string>
     <string name="label_tube_wdf_on">Режим триода на основе Wave Digital Filter</string>
     <string name="label_tube_wdf_off">Статический квадрический режим триода</string>
 
@@ -162,7 +164,7 @@
 
     <!-- ViPER Bass -->
     <string name="section_viper_bass">ViPER Bass</string>
-    <string name="label_bass_anti_pop">Плавное нарастание</string>
+    <string name="label_bass_anti_pop">Плавное нарастание — Новое</string>
 
     <!-- ViPER Bass Mono -->
     <string name="section_viper_bass_mono">ViPER Bass (Моно)</string>
@@ -333,4 +335,11 @@
     <string name="ds_device_high_end_headphone_v1">High-End наушники (v1)</string>
     <string name="ds_device_common_headphone_v1">Стандартные наушники (v1)</string>
     <string name="ds_device_common_earphone_v1">Внутриканальные наушники (v1)</string>
+    <string name="section_new_features">Новые функции</string>
+    <string name="effect_settings_expanded">Настройки раскрыты</string>
+    <string name="effect_settings_collapsed">Настройки свернуты</string>
+    <string name="label_eq_n_bands_new">%1$d полос — Новое</string>
+    <string name="action_save_new">Сохранить — новое</string>
+    <string name="action_delete_new">Удалить — новое</string>
+    <string name="action_reset_new">Сбросить — новое</string>
 </resources>

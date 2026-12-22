@@ -7,32 +7,31 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SpeakerGroup
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FabPosition
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -42,12 +41,17 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -62,18 +66,17 @@ import com.dxnd.viper4android.ui.screens.preset.PresetDialog
 import com.dxnd.viper4android.ui.screens.settings.SettingsDialog
 import com.dxnd.viper4android.ui.screens.settings.UpdateDialog
 import com.dxnd.viper4android.ui.screens.status.DriverStatusDialog
-import com.dxnd.viper4android.ui.theme.master_on_container_dark
-import com.dxnd.viper4android.ui.theme.master_on_container_light
-import com.dxnd.viper4android.ui.theme.master_on_onContainer_dark
-import com.dxnd.viper4android.ui.theme.master_on_onContainer_light
-import com.dxnd.viper4android.ui.theme.status_active_green
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.onActivityResumed()
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        viewModel.onActivityStopped()
         viewModel.saveSettingsOnBackground()
     }
 
@@ -138,6 +141,14 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
         DriverStatusDialog(
             driverStatus = driverStatus,
             onDismiss = { showDriverStatusDialog = false },
+            onOpenDriverRepository = {
+                context.startActivity(
+                    Intent(
+                        Intent.ACTION_VIEW,
+                        "https://github.com/dungxnd/ViPERFX_RE".toUri(),
+                    ),
+                )
+            },
         )
     }
 
@@ -233,6 +244,25 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
     val updateCheckingStr = stringResource(R.string.update_checking)
     val updateNoApkStr = stringResource(R.string.update_no_apk_asset)
     val updateCheckFailedFmt = stringResource(R.string.update_check_failed)
+    val updateError = updateState.error
+    val updateErrorReason =
+        when {
+            updateError.equals("download failed", ignoreCase = true) -> {
+                stringResource(R.string.update_download_failed)
+            }
+
+            updateError.equals("No releases found", ignoreCase = true) -> {
+                stringResource(R.string.update_no_releases)
+            }
+
+            updateError?.startsWith("HTTP ", ignoreCase = true) == true -> {
+                stringResource(R.string.update_http_error, updateError.substringAfter(' ').trim())
+            }
+
+            else -> {
+                stringResource(R.string.update_unknown_error)
+            }
+        }
     LaunchedEffect(updateState.checking) {
         if (updateState.checking) {
             Toast.makeText(context, updateCheckingStr, Toast.LENGTH_SHORT).show()
@@ -241,7 +271,7 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
     LaunchedEffect(updateState.error) {
         val err = updateState.error
         if (err != null) {
-            Toast.makeText(context, updateCheckFailedFmt.format(err), Toast.LENGTH_LONG).show()
+            Toast.makeText(context, updateCheckFailedFmt.format(updateErrorReason), Toast.LENGTH_LONG).show()
             viewModel.dismissUpdate()
         }
     }
@@ -266,28 +296,31 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
     }
 
     Scaffold(
+        containerColor = Color(0xFF111111),
         topBar = {
             TopAppBar(
                 title = {
                     Column {
-                        Text(stringResource(R.string.app_name))
+                        Text(
+                            text = stringResource(R.string.main_title),
+                            style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                         val deviceName = state.activeDeviceName
                         if (deviceName.isNotEmpty()) {
-                            val dotColor =
-                                if (state.masterEnable) {
-                                    status_active_green
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                Canvas(modifier = Modifier.size(6.dp)) {
+                                    drawCircle(if (state.masterEnable) Color(0xFF00D982) else Color(0xFF686868))
                                 }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Canvas(modifier = Modifier.size(5.dp)) {
-                                    drawCircle(dotColor)
-                                }
-                                Spacer(modifier = Modifier.width(5.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = deviceName,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
+                                    color = Color(0xFF8F8F8F),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         }
@@ -295,9 +328,9 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
                 },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        actionIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        containerColor = Color(0xFF111111),
+                        titleContentColor = Color(0xFFBDBDBD),
+                        actionIconContentColor = Color(0xFF8F8F8F),
                     ),
                 actions = {
                     if (debugMode) {
@@ -343,34 +376,6 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
                 },
             )
         },
-        floatingActionButton = {
-            val masterOn = state.masterEnable
-            val darkTheme = isSystemInDarkTheme()
-            val containerColor =
-                when {
-                    !masterOn -> MaterialTheme.colorScheme.errorContainer
-                    darkTheme -> master_on_container_dark
-                    else -> master_on_container_light
-                }
-            val onContainerColor =
-                when {
-                    !masterOn -> MaterialTheme.colorScheme.onErrorContainer
-                    darkTheme -> master_on_onContainer_dark
-                    else -> master_on_onContainer_light
-                }
-            FloatingActionButton(
-                onClick = { viewModel.setMasterEnabled(!masterOn) },
-                shape = MaterialTheme.shapes.large,
-                containerColor = containerColor,
-                contentColor = onContainerColor,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.PowerSettingsNew,
-                    contentDescription = stringResource(R.string.master_enable),
-                )
-            }
-        },
-        floatingActionButtonPosition = FabPosition.End,
     ) { paddingValues ->
         EffectList(
             state = state,
@@ -386,6 +391,7 @@ private fun EffectList(
     viewModel: MainViewModel,
     modifier: Modifier = Modifier,
 ) {
+    var showNewFeatures by rememberSaveable { mutableStateOf(false) }
     val targetAlpha = if (state.masterEnable) 1f else 0.38f
     val alpha by animateFloatAsState(
         targetValue = targetAlpha,
@@ -394,32 +400,73 @@ private fun EffectList(
     )
     LazyColumn(
         modifier = modifier.fillMaxSize().graphicsLayer { this.alpha = alpha },
-        contentPadding = PaddingValues(bottom = 88.dp),
+        contentPadding = PaddingValues(bottom = 12.dp),
     ) {
-        item { Spacer(modifier = Modifier.height(8.dp)) }
-        item { MasterLimiterRows(state, viewModel) }
-        item { PlaybackGainSection(state, viewModel) }
-        item { LUFSTargetingSection(state, viewModel) }
-        item { MultibandCompressorSection(state, viewModel) }
-        item { FetCompressorSection(state, viewModel) }
-        item { DdcSection(state, viewModel) }
-        item { SpectrumExtensionSection(state, viewModel) }
-        item { EqualizerSection(state, viewModel) }
-        item { DynamicEqSection(state, viewModel) }
-        item { ConvolverSection(state, viewModel) }
-        item { FieldSurroundSection(state, viewModel) }
-        item { DiffSurroundSection(state, viewModel) }
-        item { StereoImagerSection(state, viewModel) }
-        item { HeadphoneSurroundSection(state, viewModel) }
-        item { ReverberationSection(state, viewModel) }
-        item { DynamicSystemSection(state, viewModel) }
-        item { TubeSimulatorSection(state, viewModel) }
-        item { PsychoacousticBassSection(state, viewModel) }
-        item { ViperBassSection(state, viewModel) }
-        item { ViperBassMonoSection(state, viewModel) }
-        item { ViperClaritySection(state, viewModel) }
-        item { AuditoryProtectionSection(state, viewModel) }
-        item { AnalogXSection(state, viewModel) }
-        item { SpeakerOptSection(state, viewModel) }
+        item(key = "master-limiter") { MasterLimiterRows(state.out, state.masterEnable, viewModel) }
+        item(key = "playback-gain") { PlaybackGainSection(state.playbackGainControl, viewModel) }
+        item(key = "fet-compressor") { FetCompressorSection(state.fetCompressor, viewModel) }
+        item(key = "viper-ddc") { DdcSection(state.ddc, viewModel) }
+        item(key = "spectrum-extension") { SpectrumExtensionSection(state.spectrumExtension, viewModel) }
+        item(key = "fir-equalizer") { EqualizerSection(state.eq, viewModel) }
+        item(key = "convolver") { ConvolverSection(state.convolver, viewModel) }
+        item(key = "field-surround") { FieldSurroundSection(state.fieldSurround, viewModel) }
+        item(key = "differential-surround") { DiffSurroundSection(state.diffSurround, viewModel) }
+        item(key = "headphone-surround") { HeadphoneSurroundSection(state.headphoneSurround, viewModel) }
+        item(key = "reverberation") { ReverberationSection(state.reverb, viewModel) }
+        item(key = "dynamic-system") { DynamicSystemSection(state.dynamicSystem, viewModel) }
+        item(key = "tube-simulator") { TubeSimulatorSection(state.tubeSimulator, viewModel) }
+        item(key = "viper-bass") { ViperBassSection(state.bass, viewModel) }
+        item(key = "viper-clarity") { ViperClaritySection(state.clarity, viewModel) }
+        item(key = "auditory-protection") { AuditoryProtectionSection(state.cure, viewModel) }
+        item(key = "analogx") { AnalogXSection(state.analogX, viewModel) }
+        item(key = "speaker-optimization") { SpeakerOptSection(state.speakerCorrection, viewModel) }
+        item(key = "new-functions-header") {
+            NewFunctionsHeader(
+                expanded = showNewFeatures,
+                onClick = { showNewFeatures = !showNewFeatures },
+            )
+        }
+        if (showNewFeatures) {
+            item(key = "lufs-targeting") { LUFSTargetingSection(state.lufs, viewModel) }
+            item(key = "multiband-compressor") { MultibandCompressorSection(state.multibandCompressor, viewModel) }
+            item(key = "dynamic-eq") { DynamicEqSection(state.dynamicEq, viewModel) }
+            item(key = "stereo-imager") { StereoImagerSection(state.stereoImager, viewModel) }
+            item(key = "psychoacoustic-bass") { PsychoacousticBassSection(state.psychoacousticBass, viewModel) }
+            item(key = "viper-bass-mono") { ViperBassMonoSection(state.bassMono, viewModel) }
+        }
+    }
+}
+
+@Composable
+private fun NewFunctionsHeader(
+    expanded: Boolean,
+    onClick: () -> Unit,
+) {
+    val sectionTitle = stringResource(R.string.section_new_features)
+    val expandDescription =
+        stringResource(
+            if (expanded) R.string.effect_settings_expanded else R.string.effect_settings_collapsed,
+        )
+    androidx.compose.foundation.layout.Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clickable(role = Role.Button, onClick = onClick)
+                .semantics { stateDescription = expandDescription }
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+    ) {
+        Text(
+            text = sectionTitle,
+            modifier = Modifier.weight(1f),
+            color = Color(0xFF8D8D8D),
+            style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+        )
+        Icon(
+            imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+            contentDescription = null,
+            tint = Color(0xFF8D8D8D),
+        )
     }
 }

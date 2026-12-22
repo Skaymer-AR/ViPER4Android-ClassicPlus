@@ -56,25 +56,43 @@ class ViperService : LifecycleService() {
         const val ACTION_TOGGLE_MASTER = "com.dxnd.viper4android.service.TOGGLE_MASTER"
         const val EXTRA_MASTER_ENABLED = "com.dxnd.viper4android.service.EXTRA_MASTER_ENABLED"
 
-        fun startService(context: Context) {
+        fun startService(context: Context): Boolean {
             val intent =
                 Intent(context, ViperService::class.java).apply {
                     action = ACTION_START
                 }
-            context.startForegroundService(intent)
+            return startForegroundService(context, intent)
         }
 
         fun toggleMaster(
             context: Context,
             enabled: Boolean,
-        ) {
+        ): Boolean {
             val intent =
                 Intent(context, ViperService::class.java).apply {
                     action = ACTION_TOGGLE_MASTER
                     putExtra(EXTRA_MASTER_ENABLED, enabled)
                 }
-            context.startForegroundService(intent)
+            return startForegroundService(context, intent)
         }
+
+        private fun startForegroundService(
+            context: Context,
+            intent: Intent,
+        ): Boolean =
+            try {
+                context.startForegroundService(intent)
+                true
+            } catch (exception: RuntimeException) {
+                if (exception.javaClass.simpleName != "ForegroundServiceStartNotAllowedException") {
+                    throw exception
+                }
+                FileLogger.w(
+                    "Service",
+                    "Foreground service start deferred until the app is visible: ${exception.message}",
+                )
+                false
+            }
     }
 
     inner class LocalBinder : Binder() {
@@ -179,7 +197,10 @@ class ViperService : LifecycleService() {
             // If we just left Android Auto (or global mode was never on), tear down any
             // lingering global effect so per-session monitoring takes over cleanly.
             if (!globalMode && globalEffect != null) {
-                globalEffect?.let { it.enabled = false; it.release() }
+                globalEffect?.let {
+                    it.enabled = false
+                    it.release()
+                }
                 globalEffect = null
             }
             if (sessionMonitor == null) startSessionMonitor()

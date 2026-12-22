@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ViPER4Android</string>
+    <string name="app_name">ViPER4Android ClassicPlus</string>
     <string name="notification_channel_name">音频处理</string>
     <string name="notification_channel_description">当 ViPER4Android 正在处理音频时显示</string>
-    <string name="notification_title">ViPER4Android</string>
+    <string name="notification_title">ViPER4Android ClassicPlus</string>
+    <string name="effects_classic_group">经典效果</string>
+    <string name="effects_advanced_group">高级效果</string>
     <string name="notification_text">音频处理已激活</string>
     <string name="notification_bulk_op_channel_name">批量操作</string>
     <string name="notification_bulk_op_channel_description">批量操作进度</string>
@@ -25,7 +27,7 @@
     <string name="label_strength">强度</string>
     <string name="label_frequency">频率</string>
     <string name="label_width">宽度</string>
-    <string name="label_depth">深度</string>
+    <string name="label_depth">深度 — 新增</string>
     <string name="label_delay">延时</string>
     <string name="label_mode">模式</string>
     <string name="label_off">关</string>
@@ -84,7 +86,7 @@
 
     <!-- Spectrum Extension -->
     <string name="section_spectrum_extension">频谱扩展</string>
-    <string name="label_vse_exciter">激励器</string>
+    <string name="label_vse_exciter">激励器 — 新增</string>
 
     <!-- Equalizer -->
     <string name="section_equalizer">FIR 均衡器</string>
@@ -110,9 +112,9 @@
 
     <!-- Differential Surround -->
     <string name="section_diff_surround">差分环绕</string>
-    <string name="label_diff_surround_reverse">反相</string>
-    <string name="label_diff_surround_wet_dry_mix">干湿混合率</string>
-    <string name="label_diff_surround_lp_cutoff">低通截止频率</string>
+    <string name="label_diff_surround_reverse">反相 — 新增</string>
+    <string name="label_diff_surround_wet_dry_mix">干湿混合率 — 新增</string>
+    <string name="label_diff_surround_lp_cutoff">低通截止频率 — 新增</string>
 
     <!-- Stereo Imager -->
     <string name="section_stereo_imager">立体声</string>
@@ -136,20 +138,20 @@
     <!-- Dynamic System -->
     <string name="section_dynamic_system">动态系统</string>
     <string name="label_dynamic_system_strength">动态低音强度</string>
-    <string name="label_dynamic_system_x_low_freq">X 低频</string>
-    <string name="label_dynamic_system_x_high_freq">X 高频</string>
-    <string name="label_dynamic_system_y_low_freq">Y 低频</string>
-    <string name="label_dynamic_system_y_high_freq">Y 高频</string>
-    <string name="label_dynamic_system_side_gain_low">低频侧边增益</string>
-    <string name="label_dynamic_system_side_gain_high">高频侧边增益</string>
+    <string name="label_dynamic_system_x_low_freq">X 低频 — 新增</string>
+    <string name="label_dynamic_system_x_high_freq">X 高频 — 新增</string>
+    <string name="label_dynamic_system_y_low_freq">Y 低频 — 新增</string>
+    <string name="label_dynamic_system_y_high_freq">Y 高频 — 新增</string>
+    <string name="label_dynamic_system_side_gain_low">低频侧边增益 — 新增</string>
+    <string name="label_dynamic_system_side_gain_high">高频侧边增益 — 新增</string>
 
     <!-- Tube Simulator -->
     <string name="section_tube_simulator">电子管模拟器</string>
-    <string name="label_tube_type">电子管类型</string>
-    <string name="label_tube_drive">驱动</string>
-    <string name="label_tube_mix">混合</string>
-    <string name="label_tube_hpf_cutoff">高通截止频率</string>
-    <string name="label_tube_wdf_mode">使用 WDF 模型</string>
+    <string name="label_tube_type">电子管类型 — 新增</string>
+    <string name="label_tube_drive">驱动 — 新增</string>
+    <string name="label_tube_mix">混合 — 新增</string>
+    <string name="label_tube_hpf_cutoff">高通截止频率 — 新增</string>
+    <string name="label_tube_wdf_mode">使用 WDF 模型 — 新增</string>
     <string name="label_tube_wdf_on">Wave Digital Filter 三极管模式</string>
     <string name="label_tube_wdf_off">静态二次曲面三极管模式</string>
 
@@ -162,7 +164,7 @@
 
     <!-- ViPER Bass -->
     <string name="section_viper_bass">ViPER 低音</string>
-    <string name="label_bass_anti_pop">淡入</string>
+    <string name="label_bass_anti_pop">淡入 — 新增</string>
 
     <!-- ViPER Bass Mono -->
     <string name="section_viper_bass_mono">ViPER 单声道低音</string>
@@ -333,4 +335,11 @@
     <string name="ds_device_high_end_headphone_v1">高端耳机 (v1)</string>
     <string name="ds_device_common_headphone_v1">普通耳机 (v1)</string>
     <string name="ds_device_common_earphone_v1">普通耳塞 (v1)</string>
+    <string name="section_new_features">新功能</string>
+    <string name="effect_settings_expanded">设置已展开</string>
+    <string name="effect_settings_collapsed">设置已收起</string>
+    <string name="label_eq_n_bands_new">%1$d 频段 — 新增</string>
+    <string name="action_save_new">保存 — 新增</string>
+    <string name="action_delete_new">删除 — 新增</string>
+    <string name="action_reset_new">重置 — 新增</string>
 </resources>

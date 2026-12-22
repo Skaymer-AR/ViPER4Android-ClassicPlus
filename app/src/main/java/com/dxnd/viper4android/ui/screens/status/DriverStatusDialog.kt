@@ -21,16 +21,22 @@ import com.dxnd.viper4android.ui.screens.main.DriverStatus
 fun DriverStatusDialog(
     driverStatus: DriverStatus,
     onDismiss: () -> Unit,
+    onOpenDriverRepository: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.menu_driver_status)) },
+        title = {
+            Text(
+                stringResource(
+                    if (driverStatus.installed) R.string.menu_driver_status else R.string.driver_not_found,
+                ),
+            )
+        },
         text = {
             if (!driverStatus.installed) {
                 Text(
-                    text = stringResource(R.string.driver_not_found),
+                    text = stringResource(R.string.driver_not_found_help),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.error,
                 )
             } else {
                 Column {
@@ -41,7 +47,11 @@ fun DriverStatusDialog(
                     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                     StatusRow(
                         label = stringResource(R.string.driver_version_name),
-                        value = driverStatus.versionName,
+                        value =
+                            when (driverStatus.versionName) {
+                                "Driver Active" -> stringResource(R.string.driver_active_no_version)
+                                else -> driverStatus.versionName
+                            },
                     )
                     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                     StatusRow(
@@ -72,18 +82,33 @@ fun DriverStatusDialog(
                         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                         StatusRow(
                             label = stringResource(R.string.settings_hal_mode),
-                            value = if (driverStatus.halMode == "A")
-                                stringResource(R.string.settings_hal_mode_aidl)
-                            else
-                                stringResource(R.string.settings_hal_mode_hidl),
+                            value =
+                                if (driverStatus.halMode == "A") {
+                                    stringResource(R.string.settings_hal_mode_aidl)
+                                } else {
+                                    stringResource(R.string.settings_hal_mode_hidl)
+                                },
                         )
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_close))
+            TextButton(
+                onClick = {
+                    if (driverStatus.installed) {
+                        onDismiss()
+                    } else {
+                        onOpenDriverRepository()
+                        onDismiss()
+                    }
+                },
+            ) {
+                Text(
+                    stringResource(
+                        if (driverStatus.installed) R.string.action_close else R.string.driver_github,
+                    ),
+                )
             }
         },
     )

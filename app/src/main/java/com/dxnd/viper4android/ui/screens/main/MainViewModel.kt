@@ -144,6 +144,10 @@ class MainViewModel
 
         private var viperService: ViperService? = null
         private var serviceBound = false
+        private var serviceBindingRequested = false
+        private var activityVisible = false
+        private var initialSettingsLoaded = false
+        private var fileListsRefreshJob: Job? = null
         private var eqPresetsJob: Job? = null
         private var dsPresetsJob: Job? = null
 
@@ -156,6 +160,7 @@ class MainViewModel
                     val localBinder = binder as? ViperService.LocalBinder ?: return
                     viperService = localBinder.service
                     serviceBound = true
+                    serviceBindingRequested = true
                     viperService?.setStateProvider { uiState.value }
                     queryDriverStatus()
                 }
@@ -163,6 +168,7 @@ class MainViewModel
                 override fun onServiceDisconnected(name: ComponentName?) {
                     viperService = null
                     serviceBound = false
+                    serviceBindingRequested = false
                 }
             }
 
@@ -179,8 +185,8 @@ class MainViewModel
                 loadDsPresets()
                 loadDeviceSettings(initialDevice)
                 ensureDeviceEntry(initialDevice)
-                bindToService()
-
+                initialSettingsLoaded = true
+                ensureServiceStartedAndBound()
                 // Track device-id changes for name updates only — DB load and DSP dispatch
                 // are handled exclusively by ViperService to avoid dual-consumer race.
                 audioOutputDetector.activeDevice.collect { device ->
@@ -204,8 +210,9 @@ class MainViewModel
                 repository.activeDeviceState
                     .filterNotNull()
                     .collectLatest { (deviceId, state) ->
-                        val dbName = repository.getDeviceSettings(deviceId)?.deviceName
-                            ?: state.activeDeviceName
+                        val dbName =
+                            repository.getDeviceSettings(deviceId)?.deviceName
+                                ?: state.activeDeviceName
                         uiState.update { current ->
                             deserializeEffectPrefs(serializeEffectPrefs(state), current).copy(
                                 activeDeviceId = deviceId,
@@ -219,11 +226,28 @@ class MainViewModel
 
         override fun onCleared() {
             runBlocking(Dispatchers.IO) { saveCurrentDeviceSettings() }
-            if (serviceBound) {
+            if (serviceBindingRequested) {
                 getApplication<Application>().unbindService(serviceConnection)
                 serviceBound = false
+                serviceBindingRequested = false
             }
             viperService = null
+        }
+
+        fun onActivityResumed() {
+            activityVisible = true
+            ensureServiceStartedAndBound()
+        }
+
+        fun onActivityStopped() {
+            activityVisible = false
+        }
+
+        private fun ensureServiceStartedAndBound() {
+            if (!activityVisible || !initialSettingsLoaded) return
+            if (serviceBound || serviceBindingRequested) return
+            if (!ViperService.startService(getApplication())) return
+            bindToService()
         }
 
         private fun observeExternalMasterChanges() {
@@ -335,12 +359,19 @@ class MainViewModel
         }
 
         private fun bindToService() {
+            if (serviceBound || serviceBindingRequested) return
             val intent = Intent(getApplication(), ViperService::class.java)
-            getApplication<Application>().bindService(
-                intent,
-                serviceConnection,
-                Context.BIND_AUTO_CREATE,
-            )
+            serviceBindingRequested =
+                try {
+                    getApplication<Application>().bindService(
+                        intent,
+                        serviceConnection,
+                        Context.BIND_AUTO_CREATE,
+                    )
+                } catch (exception: RuntimeException) {
+                    FileLogger.e("ViewModel", "Failed to bind audio service", exception)
+                    false
+                }
         }
 
         private suspend fun loadSettingsPreferences() {
@@ -1002,10 +1033,11 @@ class MainViewModel
             viewModelScope.launch {
                 when (val result = updateChecker.check(current)) {
                     is UpdateResult.Available -> {
-                        updateState.value = UpdateState(
-                            release = result.releases.first(),
-                            newerReleases = result.releases,
-                        )
+                        updateState.value =
+                            UpdateState(
+                                release = result.releases.first(),
+                                newerReleases = result.releases,
+                            )
                     }
 
                     is UpdateResult.UpToDate -> {
@@ -1312,18 +1344,23 @@ class MainViewModel
         }
 
         fun refreshFileLists() {
-            val ddcDir = getFilesDir("DDC")
-            vdcFileList.value = ddcDir
-                .listFiles()
-                ?.filter { it.extension == "vdc" }
-                ?.map { it.nameWithoutExtension }
-                ?.sorted() ?: emptyList()
-
-            val kernelDir = getFilesDir("Kernel")
-            kernelFileList.value = kernelDir
-                .listFiles()
-                ?.map { it.name }
-                ?.sorted() ?: emptyList()
+            fileListsRefreshJob?.cancel()
+            fileListsRefreshJob =
+                viewModelScope.launch(Dispatchers.IO) {
+                    val ddcFiles =
+                        getFilesDir("DDC")
+                            .listFiles()
+                            ?.filter { it.extension == "vdc" }
+                            ?.map { it.nameWithoutExtension }
+                            ?.sorted() ?: emptyList()
+                    val kernelFiles =
+                        getFilesDir("Kernel")
+                            .listFiles()
+                            ?.map { it.name }
+                            ?.sorted() ?: emptyList()
+                    vdcFileList.value = ddcFiles
+                    kernelFileList.value = kernelFiles
+                }
         }
 
         fun deleteVdcFile(name: String): Boolean {
@@ -1560,7 +1597,10 @@ class MainViewModel
             driverStatus.value = DriverStatus(installed = false)
         }
 
-        private fun queryDriverStatusFrom(effect: ViperEffect, typeUuid: java.util.UUID? = null) {
+        private fun queryDriverStatusFrom(
+            effect: ViperEffect,
+            typeUuid: java.util.UUID? = null,
+        ) {
             val versionCode = effect.getDriverVersionCode()
             val archName = effect.getArchitectureString()
             val streaming = effect.isStreaming()
@@ -1574,11 +1614,12 @@ class MainViewModel
                     versionCode.toString()
                 }
             val resolvedType = typeUuid ?: ViperEffect.resolveTypeUuid()
-            val halMode = when (resolvedType) {
-                ViperEffect.EFFECT_TYPE_UUID_AIDL -> "A"
-                ViperEffect.EFFECT_TYPE_UUID -> "H"
-                else -> ""
-            }
+            val halMode =
+                when (resolvedType) {
+                    ViperEffect.EFFECT_TYPE_UUID_AIDL -> "A"
+                    ViperEffect.EFFECT_TYPE_UUID -> "H"
+                    else -> ""
+                }
             driverStatus.value =
                 DriverStatus(
                     installed = true,

@@ -5,10 +5,12 @@ import android.content.Context
 import android.content.Intent
 import com.dxnd.viper4android.data.repository.ViperRepository
 import com.dxnd.viper4android.service.ViperService
-import com.dxnd.viper4android.utils.FileLogger
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -22,20 +24,14 @@ class BootCompletedReceiver : BroadcastReceiver() {
     ) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
 
-        val autoStart =
-            runBlocking {
-                repository.getBooleanPreference("auto_start", true).first()
+        val pendingResult = goAsync()
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            try {
+                val autoStart = repository.getBooleanPreference("auto_start", true).first()
+                if (autoStart) ViperService.startService(context)
+            } finally {
+                pendingResult.finish()
             }
-        if (!autoStart) return
-
-        try {
-            ViperService.startService(context)
-        } catch (e: Exception) {
-            FileLogger.e(
-                "BootReceiver",
-                "Cannot start FGS from boot, will start on next app open",
-                e,
-            )
         }
     }
 }
