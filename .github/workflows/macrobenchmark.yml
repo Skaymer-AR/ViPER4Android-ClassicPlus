@@ -18,7 +18,7 @@ permissions:
 jobs:
   macrobenchmark:
     name: Profileable app on Android 15 emulator
-    runs-on: ubuntu-latest
+    runs-on: macos-15-intel
     timeout-minutes: 90
     steps:
       - name: Check out source
@@ -33,8 +33,6 @@ jobs:
 
       - name: Run Macrobenchmark scenarios
         uses: reactivecircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 35
           target: google_apis
