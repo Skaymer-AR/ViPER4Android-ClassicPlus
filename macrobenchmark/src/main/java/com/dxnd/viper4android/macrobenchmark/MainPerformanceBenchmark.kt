@@ -105,6 +105,7 @@ class MainPerformanceBenchmark {
             startupMode = null,
             setupBlock = {
                 pressHome()
+                device.executeShellCommand("am force-stop $APP_PACKAGE")
                 startActivityAndWait()
                 device.waitForIdle()
                 expandedSections.forEach(::openSection)
