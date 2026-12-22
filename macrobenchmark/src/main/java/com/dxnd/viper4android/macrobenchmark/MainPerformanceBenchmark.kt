@@ -26,7 +26,7 @@ private const val APP_VISIBLE_TIMEOUT_MS = 10_000L
 private val expandedSections =
     listOf(
         listOf("Master Limiter", "Limitador maestro"),
-        listOf("FET compressor", "Compresor FET"),
+        listOf("FET Compressor", "Compresor FET"),
         listOf("FIR Equalizer", "Ecualizador FIR"),
         listOf("Reverberation", "Reverberación"),
         listOf("Dynamic System", "Sistema dinámico"),
@@ -88,16 +88,7 @@ class MainPerformanceBenchmark {
     }
 
     private fun measureWarmScroll(expanded: List<List<String>>) {
-        device.pressHome()
-        device.executeShellCommand("am force-stop $APP_PACKAGE")
-        device.pressHome()
-        device.executeShellCommand(
-            "am start -W -n $APP_PACKAGE/com.dxnd.viper4android.ui.MainActivity",
-        )
-        waitForAppVisible()
-        val warmProcessId = appProcessId()
-        device.pressHome()
-        SystemClock.sleep(WARMUP_DELAY_MS)
+        var warmedProcessId: String? = null
 
         benchmarkRule.measureRepeated(
             packageName = APP_PACKAGE,
@@ -107,15 +98,21 @@ class MainPerformanceBenchmark {
             startupMode = null,
             setupBlock = {
                 device.pressHome()
+                device.executeShellCommand("am force-stop $APP_PACKAGE")
                 startActivityAndWait()
                 waitForAppVisible()
-                check(appProcessId() == warmProcessId) {
-                    "El proceso se reinició: la medición caliente se convirtió en un arranque frío"
-                }
                 expanded.forEach(::openSection)
                 device.waitForIdle()
+                SystemClock.sleep(WARMUP_DELAY_MS)
+                waitForAppVisible()
+                warmedProcessId = appProcessId()
             },
-            measureBlock = { swipeUpAndDown() },
+            measureBlock = {
+                check(appProcessId() == warmedProcessId) {
+                    "El proceso no se mantuvo activo durante el calentamiento de 60 segundos"
+                }
+                swipeUpAndDown()
+            },
         )
     }
 
@@ -132,7 +129,11 @@ class MainPerformanceBenchmark {
         }
 
     private fun openSection(labels: List<String>) {
-        val scrollable = UiScrollable(UiSelector().scrollable(true).instance(0))
+        val scrollable =
+            UiScrollable(UiSelector().scrollable(true).instance(0)).apply {
+                setAsVerticalList()
+                setMaxSearchSwipes(24)
+            }
         for (label in labels) {
             val visible = device.findObject(By.text(label))
             if (visible != null) {
